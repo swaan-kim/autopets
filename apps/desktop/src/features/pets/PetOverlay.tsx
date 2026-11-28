@@ -41,7 +41,7 @@ function UnassignedPetButton({ index, expanded, onToggle, gesture, recommended =
   return <button className="pet-hit" aria-expanded={expanded} aria-label={`${PET_NAMES[index]} · 작업 카드 열기${recommended ? ' · 펫 추천 있음' : ''}${markLabel}`} title={moveHint} onClick={onToggle} {...gesture.handlers}
     onPointerDown={event => { gesture.handlers.onPointerDown(event); if (event.button === 0) react(); }}
     onKeyDown={event => { if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) react(); }}>
-    <span className="overlay-idle-pet"><CompanionPet state={state} runKey={runKey} interaction={interaction} motionInput={gesture.motion} /></span>
+    <span className="overlay-idle-pet"><CompanionPet state={state} runKey={runKey} interaction={interaction} motionInput={gesture.motion} soft /></span>
     {recommended && <span className="pet-recommendation-dot below-menu" aria-hidden="true">추천</span>}
     {mark}
   </button>;

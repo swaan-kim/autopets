@@ -4,6 +4,7 @@ import { Pet, type PetMotion } from './Pet';
 import { claimCompletion, type CompanionState } from './companionMotion';
 import { usePetVisibility } from './usePetVisibility';
 import { usePetPhysics } from './usePetPhysics';
+import { usePetSoftBody, useSoftMotion } from './usePetSoftBody';
 import type { PetMotionInput } from './petMotionInput';
 import './companion.css';
 
@@ -41,7 +42,8 @@ function poseStyle(sheet: Sheet, frame: number) {
 const blendFor = (hold: number) => Math.min(140, Math.round(hold * 0.6));
 const fallbackMotion: Record<CompanionState, PetMotion> = { idle: 'idle', receive: 'idle', planning: 'thinking', working: 'writing', waiting: 'dizzy', complete: 'idle', error: 'angry' };
 
-export function CompanionPet({ state = 'idle', paused = false, runKey, interaction = 0, example = false, motionInput }: { state?: CompanionState; paused?: boolean; runKey?: string; interaction?: number; example?: boolean; motionInput?: PetMotionInput }) {
+/** `soft` asks for the trial ear, tuft and tail motion; it is drawn only when the person turned it on (see usePetSoftBody). */
+export function CompanionPet({ state = 'idle', paused = false, runKey, interaction = 0, example = false, motionInput, soft = false }: { state?: CompanionState; paused?: boolean; runKey?: string; interaction?: number; example?: boolean; motionInput?: PetMotionInput; soft?: boolean }) {
   const { ref, playing, reduced } = usePetVisibility(!paused);
   const motionElement = useRef<HTMLSpanElement>(null);
   const stanceElement = useRef<HTMLSpanElement>(null);
@@ -55,6 +57,9 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
   const reactionElement = useRef<HTMLSpanElement>(null);
   const lastReactionTransform = useRef<string | undefined>(undefined);
   const previousPose = useRef<HTMLSpanElement>(null);
+  const softCanvas = useRef<HTMLCanvasElement>(null);
+  const bodyElement = useRef<HTMLSpanElement>(null);
+  const softOn = useSoftMotion() && soft;
   const currentSheet = useRef<Sheet | undefined>(undefined);
   const lastRenderedPose = useRef<{ backgroundImage: string; backgroundPosition: string; backgroundSize: string; transform: string } | null>(null);
   const [assets, setAssets] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -71,6 +76,7 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
   const petting = state === 'idle' ? strokes : 0;
   const petted = useRef(0);
   const canReact = state !== 'idle' && state !== 'error';
+  usePetSoftBody(softCanvas, sprite, bodyElement, softOn && playing && !reduced && assets === 'ready', state === 'working' ? 'working' : state === 'error' ? 'still' : 'idle', motionInput);
 
   useEffect(() => {
     let disposed = false;
@@ -236,6 +242,6 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
   }, [assets, state, runKey, playing, idleInteraction, petting, celebration, held]);
 
   return <span ref={ref} className={`companion-pet ${!playing ? 'companion-paused' : ''}`} data-state={state} data-playing={playing && assets === 'ready'} data-assets={assets} data-reduced={reduced}>
-    {assets === 'ready' ? <span ref={motionElement} className="companion-motion"><span ref={stanceElement} className="companion-stance"><span ref={reactionElement} className="companion-reaction"><span className="companion-body"><span ref={sprite} className="companion-sprite" role="img" aria-label={state === 'error' ? '문제가 생긴 펫' : '함께 일하는 펫'} /><span ref={cellBlend} className="companion-cell-blend" aria-hidden="true" /><span ref={previousPose} className="companion-sprite companion-previous-pose" aria-hidden="true" /></span></span></span></span> : <Pet paused={paused || !playing} motion={fallbackMotion[state]} />}
+    {assets === 'ready' ? <span ref={motionElement} className="companion-motion"><span ref={stanceElement} className="companion-stance"><span ref={reactionElement} className="companion-reaction"><span ref={bodyElement} className="companion-body">{softOn && <canvas ref={softCanvas} className="companion-soft" aria-hidden="true" />}<span ref={sprite} className="companion-sprite" role="img" aria-label={state === 'error' ? '문제가 생긴 펫' : '함께 일하는 펫'} /><span ref={cellBlend} className="companion-cell-blend" aria-hidden="true" /><span ref={previousPose} className="companion-sprite companion-previous-pose" aria-hidden="true" /></span></span></span></span> : <Pet paused={paused || !playing} motion={fallbackMotion[state]} />}
   </span>;
 }
