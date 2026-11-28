@@ -1,0 +1,80 @@
+import { useState } from 'react';
+import './skill-result-examples.css';
+
+const editions = [
+  { label: '매장 포스터', title: '딸기를 듬뿍 담은 봄 라테', text: '으깬 딸기 위에 차가운 우유를 부었어요. 봄 신메뉴 딸기라테를 매장에서 만나보세요.', action: '메뉴 보기' },
+  { label: 'SNS 게시물', title: '오늘은 딸기로 물든 오후', text: '우유에 딸기가 천천히 번져요. 한 모금 마시기 전, 가볍게 저어 보세요.', action: '매장 위치 보기' },
+  { label: '메뉴 보드', title: '생딸기 라테', text: '딸기 과육과 우유를 담은 차가운 봄 음료예요. 한 잔에 5,500원이에요.', action: '음료 고르기' },
+];
+const reportSections = ['목표', '진행 현황', '남은 과제', '다음 일정'];
+
+export const skillExamplePages: Partial<Record<string, string[]>> = {
+  'marketing-copy': editions.map(edition => edition.label),
+  'ui-webpage': ['PC', '휴대폰'],
+  presentation: reportSections,
+};
+export const firstExamplePage = (role: string) => role === 'presentation' ? 1 : 0;
+
+function CafeExample({ page, compact }: { page: number; compact: boolean }) {
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const edition = editions[page] ?? editions[0];
+  return <span className="cafe-example" data-edition={page}>
+    <span className="cafe-print">
+      <span className="cafe-print-type">
+        <span className="cafe-brand">여울 커피</span>
+        <strong>{edition.title}</strong>
+        <span className="cafe-foot">{page === 2 ? '아이스 · 5,500원' : '봄 신메뉴 · 딸기라테'}</span>
+      </span>
+      {!photoFailed && <img src="/assets/design-example-v1/strawberry-latte.webp" alt="딸기 과육과 우유가 층을 이룬 딸기라테" onError={() => setPhotoFailed(true)} />}
+    </span>
+    {!compact && <span className="cafe-copy">
+      <span><b>소개글</b><span>{edition.text}</span></span>
+      <span><b>버튼 문구</b><span>{edition.action}</span></span>
+    </span>}
+  </span>;
+}
+
+function PortfolioExample({ mobile }: { mobile: boolean }) {
+  return <span className="portfolio-example" data-device={mobile ? 'mobile' : 'desktop'}>
+    <span className="portfolio-sheet">
+      <span className="portfolio-mast"><b>서우 스튜디오</b><span>작업 · 소개</span></span>
+      <span className="portfolio-intro"><strong>이서우의 작업실</strong><span>그래픽 디자이너 · 포스터와 음반 디자인</span></span>
+      <span className="portfolio-projects">
+        <span><span className="portfolio-piece portfolio-tide" aria-hidden="true"><i /><b>물결</b></span><b>물결 전시</b><small>전시 포스터</small></span>
+        <span><span className="portfolio-piece portfolio-record" aria-hidden="true"><i /><b>잔향</b></span><b>잔향 EP</b><small>음반 패키지</small></span>
+      </span>
+    </span>
+  </span>;
+}
+
+const statusRows = [
+  ['메인 화면', '완료'], ['작업 목록', '완료'], ['상세 화면', '검토 중'],
+];
+const remainingRows = [
+  ['문구 정리', '상세 화면의 버튼 이름 확정'], ['사용성 확인', '작업을 찾는 순서 점검'],
+];
+const scheduleRows = [
+  ['6월 10일', '상세 시안 검토'], ['6월 12일', '세 화면 최종 공유'],
+];
+const slideTitles = ['팀 작업을 한눈에 보는 화면', '시안 3개 중 2개를 완성했어요', '상세 화면의 두 가지를 점검해요', '6월 12일에 세 화면을 공유해요'];
+
+function ReportSlide({ page }: { page: number }) {
+  const rows = page === 1 ? statusRows : page === 2 ? remainingRows : scheduleRows;
+  return <span className="report-slide" data-slide={page}>
+    <span className="report-mast"><b>팀 프로젝트 중간보고</b><span>{String(page + 1).padStart(2, '0')} / 04</span></span>
+    <strong className="report-title">{slideTitles[page]}</strong>
+    {page === 0 ? <span className="report-goal">메인·목록·상세 화면의 첫 시안을 팀에 공유해요.</span> :
+      <span className="report-rows">{rows.map(([label, value]) => <span key={label} data-complete={value === '완료' || undefined}>
+        {page === 1 && <span className="report-wireframe" aria-hidden="true"><i /><i /><i /></span>}
+        <b>{label}</b><span>{value}</span>
+      </span>)}</span>}
+  </span>;
+}
+
+export function SkillResultExample({ role, page, compact }: { role: string; page: number; compact: boolean }) {
+  return <span className="result-thumbnail skill-result-example" data-sample-kind={role}>
+    {role === 'marketing-copy' && <CafeExample page={page} compact={compact} />}
+    {role === 'ui-webpage' && <PortfolioExample mobile={page === 1} />}
+    {role === 'presentation' && <ReportSlide page={page} />}
+  </span>;
+}

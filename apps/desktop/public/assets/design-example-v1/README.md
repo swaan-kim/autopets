@@ -24,3 +24,9 @@ Use case: photorealistic-natural. Asset type: local website hero photograph for 
 ## 여행 계획 예시의 사진
 
 `gwangalli.webp`는 Gregory Foster의 광안리 일출 사진을 WebP로 변환한 파일입니다. 화면 너비에 맞게 사진의 보이는 영역이 달라집니다. 사진은 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)으로 배포됩니다. [Wikimedia Commons 원본과 저작자 정보](https://commons.wikimedia.org/wiki/File:Sunrise_at_Gwangalli_Beach.jpg)
+
+## 세 스킬의 카드 예시
+
+딸기라테 제품 사진(`strawberry-latte.webp`)은 2026-11-29 승인된 제작용 이미지 생성 1회로 만들었어요. 가상의 카페 여울 커피를 위해 크림색 배경에서 딸기 과육과 우유의 층이 보이는 잔을 촬영한 구도예요. 포스터 문구와 포트폴리오 작업물 두 개, 팀 중간보고 네 장은 HTML과 CSS로 제작했어요. 세 예시 모두 앱 안에서 로컬로 표시돼요.
+
+제품 사진과 짧은 소개는 [스타벅스 계절 메뉴](https://about.starbucks.com/press/2024/starbucks-spring-menu-blooms-with-new-lavender-drinks/), 작품 중심 배치는 [Framer Velia](https://www.framer.com/marketplace/templates/velia/), 보고 흐름은 [Pitch 프로젝트 현황 보고](https://pitch.com/templates/Project-Status-Report-6KheW85tTXpr5BM81h7UZMTP)를 참고했어요. 상세 화면은 [Agensi](https://www.agensi.io/skills/markov-multi-touch-attribution-budget-reallocation)와 [Canva의 템플릿 화면](https://mobbin.com/screens/940ac109-4b27-4db0-a244-00321c0fc050)처럼 결과를 크게 보여 줘요.

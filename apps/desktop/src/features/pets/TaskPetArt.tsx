@@ -3,6 +3,7 @@ import { Pet, type PetMotion } from './Pet';
 import type { PetCatalogEntry } from './petCatalog';
 import { SourceLogo, skillSourceFor } from './PetSkillSource';
 import { CompanionPet } from './CompanionPet';
+import { SkillResultExample, firstExamplePage, skillExamplePages } from './SkillResultExamples';
 import { ResultSample, resultSections } from './ResultSamples';
 import type { CompanionState } from './companionMotion';
 import type { PetMotionInput } from './petMotionInput';
@@ -45,41 +46,22 @@ export function TaskPetArt({ entry, motion = 'idle', paused = true, small = fals
     {entry && <span className="pet-origin-badge" title={skillSourceFor(entry).source ? 'GitHub에 공개된 스킬 기반' : 'AutoPets 자체 제작'}><SourceLogo external={!!skillSourceFor(entry).source} /></span>}
   </span>;
 }
-type ResultView = 'full' | 'detail' | 'mobile';
-
-function ResultArtwork({ entry, view = 'full', compact = false }: { entry: PetCatalogEntry; view?: ResultView; compact?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const [phoneFailed, setPhoneFailed] = useState(false);
-  useEffect(() => setFailed(false), [entry.id, view]);
-
-  if (entry.id === 'ui-webpage') {
-    const file = { full: 'desktop', detail: 'program', mobile: 'mobile' }[view];
-    const label = { full: '데스크톱', detail: '프로그램', mobile: '모바일' }[view];
-    const showDevices = compact && !failed && !phoneFailed;
-    const screen = <img src={`/assets/design-example-v1/${file}.webp`} alt="" loading="lazy" onError={() => setFailed(true)} />;
-    if (showDevices) return <span className="result-thumbnail sample-web-showcase" role="img" aria-label="가상 학과 행사 웹페이지 · 데스크톱과 모바일 예시">
-      <span className="sample-web-desktop">{screen}</span>
-      <span className="sample-web-phone"><img src="/assets/design-example-v1/mobile.webp" alt="" loading="lazy" onError={() => setPhoneFailed(true)} /></span>
-    </span>;
-    return <span className={`result-thumbnail result-thumbnail-web ${view === 'full' ? '' : view}`} role="img"
-      aria-label={failed ? '웹페이지 미리보기를 불러오지 못했어요' : `가상 학과 행사 웹페이지 · ${label} 예시`}>
-      {failed ? <span className="result-thumbnail-fallback">미리보기 없음</span> : screen}
-    </span>;
-  }
-
-  const Surface = view === 'detail' ? 'div' : 'span';
+function ResultArtwork({ entry, page, compact = false }: { entry: PetCatalogEntry; page: number; compact?: boolean }) {
+  if (skillExamplePages[entry.id]) return <SkillResultExample role={entry.id} page={page} compact={compact} />;
+  const detail = page === 1;
+  const Surface = detail ? 'div' : 'span';
   return <Surface className={`result-thumbnail sample-output sample-${entry.id}`}>
-    {resultSections[entry.id] ? <ResultSample kind={entry.id} detail={view === 'detail'} /> : <span className="result-thumbnail-fallback">{entry.output}</span>}
+    {resultSections[entry.id] ? <ResultSample kind={entry.id} detail={detail} /> : <span className="result-thumbnail-fallback">{entry.output}</span>}
   </Surface>;
 }
 
 export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEntry; compact?: boolean }) {
-  const [view, setView] = useState<ResultView>('full');
+  const [page, setPage] = useState(() => firstExamplePage(entry.id));
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
-  useEffect(() => { setView('full'); setOpen(false); }, [entry.id]);
+  useEffect(() => { setPage(firstExamplePage(entry.id)); setOpen(false); }, [entry.id]);
   useEffect(() => {
     const element = dialog.current;
     if (!open || !element) return;
@@ -91,15 +73,21 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
   const sections = resultSections[entry.id];
   const format = sections?.format ?? entry.output;
   if (compact) return <span className="role-result-preview visual-result-preview designed-result" data-evidence="design-example">
-    <ResultArtwork entry={entry} compact />
+    <ResultArtwork entry={entry} page={firstExamplePage(entry.id)} compact />
     <span className="result-card-label"><span>{format}</span><small>예시</small></span>
   </span>;
 
-  const views: { id: ResultView; label: string }[] = [{ id: 'full', label: sections?.first ?? '전체' }];
-  if (sections) views.push({ id: 'detail', label: sections.second });
-  if (entry.id === 'ui-webpage') views.push({ id: 'mobile', label: '모바일' });
-  const viewPicker = views.length > 1 && <div className="result-gallery-views" role="group" aria-label="미리보기 화면">
-    {views.map(item => <button type="button" key={item.id} aria-pressed={view === item.id} onClick={() => setView(item.id)}>{item.label}</button>)}
+  const pages = skillExamplePages[entry.id] ?? sections?.views ?? [];
+  const viewPicker = pages.length > 1 && <div className="result-gallery-views example-page-picker" role="group" aria-label="미리보기 화면"
+    onKeyDown={event => {
+      const keys: Record<string, number> = { ArrowLeft: Math.max(0, page - 1), ArrowRight: Math.min(pages.length - 1, page + 1), Home: 0, End: pages.length - 1 };
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      const next = keys[event.key];
+      setPage(next);
+      event.currentTarget.querySelectorAll('button')[next]?.focus();
+    }}>
+    {pages.map((label, index) => <button type="button" key={label} aria-pressed={page === index} onClick={() => setPage(index)}>{label}</button>)}
   </div>;
   return <figure className="result-preview visual-result-preview designed-result"
     aria-label={`${entry.name} 결과 예시`} data-evidence="design-example">
@@ -107,10 +95,10 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
       {viewPicker || <span className="result-preview-caption">결과 미리보기</span>}
       <button type="button" ref={trigger} className="result-live-open" onClick={() => setOpen(true)}>크게 보기 ↗</button>
     </div>
-    <ResultArtwork entry={entry} view={view} />
+    <ResultArtwork entry={entry} page={page} />
     <figcaption><span>{format}</span><small>디자인 예시</small></figcaption>
     {open && <dialog ref={dialog} className="result-example-dialog"
-      aria-label={entry.id === 'ui-webpage' ? '가상 학과 행사 디자인 예시' : `${entry.name} 디자인 예시`}
+      aria-label={`${entry.name} 디자인 예시`}
       onCancel={() => setOpen(false)}
       onClick={event => {
         if (event.target !== event.currentTarget) return;
@@ -122,7 +110,7 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
         <button type="button" ref={close} onClick={() => setOpen(false)}>닫기 ×</button>
       </div>
       {viewPicker && <div className="result-example-nav">{viewPicker}</div>}
-      <div className="result-example-full"><ResultArtwork entry={entry} view={view} /></div>
+      <div className="result-example-full"><ResultArtwork entry={entry} page={page} /></div>
     </dialog>}
   </figure>;
 }
