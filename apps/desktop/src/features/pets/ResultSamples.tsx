@@ -1,33 +1,33 @@
 import type { ReactNode } from 'react';
 
-export const resultSections: Record<string, { format: string; first: string; second: string; takeaway: string }> = {
+export const resultSections: Record<string, { format: string; views?: string[]; takeaway: string }> = {
   'daily-plan': {
-    format: '시간표 · 여유 시간', first: '하루 계획', second: '시간 배분',
+    format: '시간표 · 여유 시간', views: ['하루 계획', '시간 배분'],
     takeaway: '보고서 초안부터 시작하고, 할 일 사이에 여유 35분을 나눠 뒀어요.',
   },
   'travel-plan': {
-    format: '여행 동선', first: '첫째 날', second: '둘째 날',
+    format: '여행 동선', views: ['첫째 날', '둘째 날'],
     takeaway: '첫날은 바다와 전시를 보고, 다음 날은 전포를 들렀다가 부산역으로 돌아와요.',
   },
   'study-helper': {
-    format: '개념 노트 · 복습', first: '개념 정리', second: '복습 문제',
+    format: '개념 노트 · 복습', views: ['개념 정리', '복습 문제'],
     takeaway: '일상에서 마주치는 선택으로 개념을 이해하고, 문제를 푼 뒤 해설을 확인해요.',
   },
   'review-helper': {
-    format: '문제 묶음 · 복습 일정', first: '다음 복습', second: '저장한 묶음',
+    format: '문제 묶음 · 복습 일정', views: ['다음 복습', '저장한 묶음'],
     takeaway: '문제를 풀었던 채팅에서 다시 열고, 복습할 때가 된 문제부터 풀어요.',
   },
   'ui-webpage': {
-    format: '행사 웹페이지', first: '데스크톱', second: '프로그램',
-    takeaway: '행사 소개, 프로그램과 방문 안내를 한 페이지에 담았어요. 모바일에서도 같은 내용을 볼 수 있어요.',
+    format: '포트폴리오 · 반응형 웹페이지',
+    takeaway: '대표 작업 두 개를 PC에서는 나란히, 휴대폰에서는 위아래로 배치했어요.',
   },
   'marketing-copy': {
-    format: '홍보 카피', first: '소개글', second: '제목 후보',
-    takeaway: '학생이 행사 일정과 참가 방법을 바로 찾을 수 있도록 제목, 소개글과 버튼 문구를 만들었어요.',
+    format: '딸기라테 홍보 문구',
+    takeaway: '같은 딸기라테를 매장 포스터, SNS 게시물, 메뉴 보드에 맞춰 소개했어요.',
   },
   presentation: {
-    format: '발표 슬라이드', first: '첫 장', second: '발표 순서',
-    takeaway: '신입생에게 행사를 소개한 뒤 프로그램, 일정, 참가 방법까지 다섯 장으로 이어져요.',
+    format: '팀 중간보고 · HTML 슬라이드 4장',
+    takeaway: '목표부터 시안 진행 상황, 남은 과제와 다음 일정까지 네 장으로 구성했어요.',
   },
 };
 
@@ -58,20 +58,6 @@ const questions = [
   { title: '포기한 선택지가 여러 개라면?', answer: '포기한 대안 중 가장 가치 있는 하나를 골라요.' },
 ];
 
-const headlines = [
-  { title: '학과 행사, 어디부터 볼까요?', note: '처음 보는 학생에게 질문으로 시작' },
-  { title: '이번 주 학과 행사를 한눈에', note: '어떤 정보를 얻을지 바로 안내' },
-  { title: '행사 일정과 참가 방법을 한곳에서', note: '필요한 정보 두 가지를 제목에 담기' },
-];
-
-const slides = [
-  { title: '처음 만나는 학과', note: '신입생의 첫 질문으로 시작해요.' },
-  { title: '이 행사를 여는 이유', note: '전공과 사람을 하루 동안 만나 봐요.' },
-  { title: '함께할 프로그램', note: '전공 체험과 선배에게 묻는 시간을 소개해요.' },
-  { title: '하루 일정', note: '도착부터 체험, 마무리까지 순서대로 보여줘요.' },
-  { title: '이렇게 참여해요', note: '신청 방법과 방문 준비를 전해요.' },
-];
-
 function Sample({ kind, detail, title, meta, children }: { kind: string; detail: boolean; title: string; meta: string; children: ReactNode }) {
   const Surface = detail ? 'div' : 'span';
   const travelCover = kind === 'travel-plan' && !detail;
@@ -83,15 +69,6 @@ function Sample({ kind, detail, title, meta, children }: { kind: string; detail:
     </span>
     {children}
   </Surface>;
-}
-
-function Items({ items }: { items: { title: string; note: string }[] }) {
-  return <span className="sample-items" role="list">
-    {items.map(({ title, note }, index) => <span key={title} role="listitem">
-      <span className="sample-item-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-      <span><strong>{title}</strong><small>{note}</small></span>
-    </span>)}
-  </span>;
 }
 
 // These examples illustrate the bundled skills. They are authored, local content.
@@ -164,26 +141,6 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
       return <Sample {...mode} title="다음 복습은 3일 뒤" meta="경제 개념 · 기회비용">
         <span className="sample-note">틀린 문제부터 다시 풀 수 있도록 문제 묶음에 담았어요.</span>
       </Sample>;
-    case 'marketing-copy':
-      if (detail) return <Sample {...mode} title="같은 행사, 다른 제목" meta="제목 후보 3개"><Items items={headlines} /></Sample>;
-      return <Sample {...mode} title={headlines[0].title} meta="학생 팀의 학과 행사 안내">
-        <span className="sample-copy">신입생 환영회와 전공 체험 일정, 참가 방법을 한곳에서 확인하세요.</span>
-        <span className="sample-copy-action">
-          <span><small>버튼 문구</small><strong>이번 주 행사 보기</strong></span>
-          <span className="sample-copy-arrow" aria-hidden="true">↗</span>
-        </span>
-      </Sample>;
-    case 'presentation':
-      if (detail) return <Sample {...mode} title="신입생에게 소개하는 순서" meta="발표 흐름 · 5장"><Items items={slides} /></Sample>;
-      return <span className="sample-slide-cover" data-sample-kind={kind} data-sample-view="full">
-        <span className="sample-slide-content">
-          <small>신입생 오픈캠퍼스</small>
-          <strong>{slides[0].title}</strong>
-          <span>우리 학과에서 무엇을 배우고, 누구를 만나게 될까요?</span>
-          <small className="sample-slide-page">1 / 5</small>
-        </span>
-        <span className="sample-slide-visual" aria-hidden="true" />
-      </span>;
     default:
       return null;
   }

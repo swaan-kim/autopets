@@ -11,7 +11,6 @@
 }
 .result-card-label small { color: #63706d; font-size: 11px; }
 .role-result-preview .result-thumbnail { --sample-card-height: clamp(240px, 51cqi, 286px); }
-.role-result-preview .result-thumbnail-web { min-height: var(--sample-card-height); }
 .role-result-preview .sample-output {
   --sample-padding: clamp(13px, 4.2cqi, 24px);
   --sample-gap: clamp(11px, 3cqi, 17px);

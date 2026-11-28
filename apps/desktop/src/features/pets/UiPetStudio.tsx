@@ -5,6 +5,7 @@ import routing from '../../../../../packages/contracts/data/routing-profiles.jso
 import { petCatalog, catalogFor, type PetCatalogEntry } from './petCatalog';
 import { command, isDesktop } from '../../bridge/command';
 import { useRoles } from '../../bridge/useRoles';
+import { skillExamplePages } from './SkillResultExamples';
 import { TaskPetArt, ResultPreview } from './TaskPetArt';
 import { PetWorkspace, type PetWorkspaceView } from './PetWorkspace';
 import { PetTaskReturn, canStartNewPetTask } from './PetTaskReturn';
@@ -24,7 +25,7 @@ import './first-success.css';
 import './pet-composer-simple.css';
 
 export const FIGMA_GUIDE = 'https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/#codex';
-const EXAMPLE_TASK = '가상 학과 행사 소개 웹페이지 한 장. 행사 소개, 일정, 신청 안내와 모바일 화면을 포함해줘.';
+const LEGACY_EXAMPLE_TASK = '가상 학과 행사 소개 웹페이지 한 장. 행사 소개, 일정, 신청 안내와 모바일 화면을 포함해줘.';
 const codexRouting = routing.hosts['codex-windows-local'].profiles;
 const matchesProfile = (value: WorkflowModel, key: keyof typeof codexRouting) => value.model === codexRouting[key].model && value.reasoning === codexRouting[key].effort;
 const planOptions = routing.hosts['codex-windows-local'].planOptions;
@@ -70,7 +71,8 @@ function writeStartPrefs(value: StartPrefs) {
   try { localStorage.setItem(START_PREFS, JSON.stringify(value)); } catch { /* A per-viewer convenience only. */ }
 }
 // An empty task is allowed only where the chat already holds the request (the chat that ran `$autopets`).
-export const uiPetStartPrompt = (pet: SavedPet, task = EXAMPLE_TASK, context: TaskContext = {}) => catalogFor(pet.template)?.id === 'presentation'
+const webExampleTask = petCatalog.find(entry => entry.id === 'ui-webpage')!.example;
+export const uiPetStartPrompt = (pet: SavedPet, task = webExampleTask, context: TaskContext = {}) => catalogFor(pet.template)?.id === 'presentation'
   ? petStartRequest({ name: pet.template.name, petId: pet.id, petRevision: pet.revision, recipe: 'presentation', task, newTask: context.newTask, presentation: context.presentation ?? defaultPresentation })
   : [
   `AutoPets 스킬로 현재 채팅에 ${pet.template.name}을 연결해줘. 저장한 펫: petId=${pet.id}, petRevision=${pet.revision}.`,
@@ -80,7 +82,7 @@ export const uiPetStartPrompt = (pet: SavedPet, task = EXAMPLE_TASK, context: Ta
   ...(context.newTask ? ['새로운 작업이야. 이전 작업의 내용이나 계획 승인을 이 요청에 재사용하지 마.'] : []),
   pet.template.features?.figmaDesign ? 'Figma 시안 활용 특성을 선택했어. 사용할 프레임 링크를 나에게 먼저 확인하고, 실제 시안을 읽은 뒤 계획해줘. 연결이나 접근이 안 되면 필요한 조치를 알려줘.' : '별도 서비스 연결 없이 가능한 범위부터 도와주고, 외부 서비스가 필요하면 먼저 알려줘.',
   pet.template.planFirst ? '지금은 파일을 바꾸지 말고 계획을 보여준 뒤 내 구현 요청을 기다려줘. 구현 위치와 기존 파일을 먼저 확인하고 기존 내용을 덮어쓰지 마.' : '파일을 수정하거나 외부 서비스에 등록하지 말고, 제공한 내용을 바탕으로 결과를 보여줘. 확인할 수 없는 사실은 미확인으로 구분해줘.',
-  ...(task.trim() === EXAMPLE_TASK ? ['이 예시에는 실제 개인정보 대신 가상 내용을 사용하고, 구현할 때는 새 autopets-demo 폴더를 사용하되 기존 파일이 있으면 먼저 알려줘.'] : []),
+  ...([webExampleTask, LEGACY_EXAMPLE_TASK].includes(task.trim()) ? ['이 예시에는 실제 개인정보 대신 가상 내용을 사용하고, 구현할 때는 새 autopets-demo 폴더를 사용하되 기존 파일이 있으면 먼저 알려줘.'] : []),
 ].join('\n');
 
 export function UiPetStudio({ links, jobs = [], recommendations = [], recommendationOpen = null, setup, onConnection, active = true, view = 'home', navigationRevision = 0, onBrowse, legacy, disconnected = false, onBusyChange, review, reviewDetailOpen = 0, onReviewBatches }: { links: PetLink[]; jobs?: PetJob[]; recommendations?: PetRecommendation[]; recommendationOpen?: { id: string; petId: string | null; nonce: number } | null; setup?: SetupState | null; onConnection: () => void; active?: boolean; view?: PetWorkspaceView; navigationRevision?: number; onBrowse: () => void; legacy?: ReactNode; disconnected?: boolean; onBusyChange: (busy: boolean) => void; review?: ReviewSummary; reviewDetailOpen?: number; onReviewBatches?: () => void }) {
@@ -540,14 +542,8 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
     {!routingSupported && <p className="error" role="alert">사용할 수 없는 작업 설정이에요. ‘시작 설정’에서 도움 방식을 바꿔 주세요.</p>}
     {(savedChanged || error || library.error || favorites.error) && <div ref={feedback} className="composer-feedback error" role="alert"><p>{error || library.error || favorites.error || '저장한 펫이 바뀌었어요. 최신 구성을 선택해 주세요.'}</p>{stale && <button className="text-button" onClick={focusSavedConfiguration}>구성 다시 선택</button>}</div>}
   </>;
-  return <><div hidden={open}>
-    {browsing && (view === 'catalog' || view === 'saved') && <div className="pet-recommendation-banner" role="status" data-agent-id="pet-selection.recommendation-banner"><p>Codex 요청 “{browsing.request && browsing.request.length > 60 ? `${browsing.request.slice(0, 60)}…` : browsing.request}”에 쓸 펫을 골라 주세요.</p><button className="text-button" onClick={() => setBrowsing(null)}>요청 없이 둘러보기</button></div>}
-    {(view === 'home' || view === 'pets') && shownRecommendations.map(item => <PetRecommendationCard key={item.id} item={item} linked={links.some(link => link.target.threadId === item.target.threadId)} />)}
-    <PetWorkspace view={view} navigationRevision={navigationRevision} active={active && !open} category={category} onCategory={setCategory} links={links} disconnected={disconnected} legacy={legacy} jobs={jobs} pets={uiPets} favorites={favorites.ids} onFavorite={favorites.toggle} onSelect={chooseEntry} onSaved={openSaved} onNewTask={startAnother} onBrowse={onBrowse} error={favorites.error || library.error} /></div>{open && <section className="workspace-role-detail pet-start" data-agent-scope="pet-selection" data-agent-id="pet-selection.detail" data-role={entry.id} aria-label={`${entry.name} 살펴보기`}>
-    <button className="text-button workspace-detail-back" data-agent-id="pet-selection.detail.back" disabled={busy} onClick={close}>← 돌아가기</button>
-    <div className="workspace-detail-layout">
-      <div className="workspace-detail-content pet-detail-overview" data-agent-id="pet-selection.composer" aria-label="펫에게 맡기기">
-        <header className="pet-start-identity composer-identity" data-agent-id="pet-selection.composer.identity">
+  const featuredExample = Boolean(skillExamplePages[entry.id]);
+  const identity = (<header className="pet-start-identity composer-identity" data-agent-id="pet-selection.composer.identity">
           <span className="workspace-pet-portrait">
             <TaskPetArt entry={entry} interactive={false} />
           </span>
@@ -558,8 +554,27 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
             <PetSkillSource entry={entry} compact />
           </div>
           <FavoriteButton label={`${entry.name} 즐겨찾기`} selected={favorites.ids.includes(favoriteId)} disabled={busy || staleSaved} onClick={() => favorites.toggle(favoriteId)} />
-        </header>
+        </header>);
+  const preview = (<div className="workspace-detail-preview" data-agent-id="pet-selection.detail.preview">
+        <ResultPreview entry={entry} />
+        <PetDetailExample entry={entry} onUseExample={canUseExample ? fillExample : undefined} busy={busy} />
+        <PetDetailSource entry={entry} />
+      </div>);
+  const formatOptions = entry.id === 'presentation' && (startMode === 'codex' || startMode === 'chat') && <PresentationOptions value={presentation} disabled={busy} onChange={value => { setPresentation(value); invalidateRequest(); setProgress(null); }} />;
+  const useLimit = (<section className="pet-detail-limit" data-agent-id="pet-selection.detail.requirements" aria-label="사용 안내">
+          <p>{entry.limit}</p>
+        </section>);
+  return <><div hidden={open}>
+    {browsing && (view === 'catalog' || view === 'saved') && <div className="pet-recommendation-banner" role="status" data-agent-id="pet-selection.recommendation-banner"><p>Codex 요청 “{browsing.request && browsing.request.length > 60 ? `${browsing.request.slice(0, 60)}…` : browsing.request}”에 쓸 펫을 골라 주세요.</p><button className="text-button" onClick={() => setBrowsing(null)}>요청 없이 둘러보기</button></div>}
+    {(view === 'home' || view === 'pets') && shownRecommendations.map(item => <PetRecommendationCard key={item.id} item={item} linked={links.some(link => link.target.threadId === item.target.threadId)} />)}
+    <PetWorkspace view={view} navigationRevision={navigationRevision} active={active && !open} category={category} onCategory={setCategory} links={links} disconnected={disconnected} legacy={legacy} jobs={jobs} pets={uiPets} favorites={favorites.ids} onFavorite={favorites.toggle} onSelect={chooseEntry} onSaved={openSaved} onNewTask={startAnother} onBrowse={onBrowse} error={favorites.error || library.error} /></div>{open && <section className="workspace-role-detail pet-start" data-agent-scope="pet-selection" data-agent-id="pet-selection.detail" data-role={entry.id} aria-label={`${entry.name} 살펴보기`}>
+    <button className="text-button workspace-detail-back" data-agent-id="pet-selection.detail.back" disabled={busy} onClick={close}>← 돌아가기</button>
+    <div className="workspace-detail-layout" data-skill-showcase={featuredExample || undefined}>
+      <div className="workspace-detail-content pet-detail-overview" data-agent-id="pet-selection.composer" aria-label="펫에게 맡기기">
+        {!featuredExample && identity}
         <section className="pet-detail-start" aria-label="이 펫으로 시작">
+        <div className="pet-start-lead">
+        {featuredExample && identity}
         {whereChat && <p className="pet-start-chat" data-agent-id="pet-selection.composer.chat" title={chatDetail(whereChat)}><small>Codex 채팅</small><strong>{shortChat(whereChat)}</strong></p>}
         {recommendedHere ? <section className="composer-recommended-request" data-agent-id="pet-selection.composer.recommended-request" aria-label="Codex 채팅에서 온 요청">
           <small>Codex 채팅에서 온 요청</small><p>{task}</p>
@@ -571,12 +586,10 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
           : startMode === 'apply' ? <p className="pet-start-hint">이 채팅에 펫을 적용해요. 맡길 일은 채팅에서 말해 주세요.</p>
           : startMode === 'claude' ? <p className="pet-start-hint">펫 설정을 연결한 뒤 Claude 새 대화에서 일을 맡겨 주세요.</p>
           : taskField(entry.inputLabel, undefined, true)}
-        {entry.id === 'presentation' && (startMode === 'codex' || startMode === 'chat') && <PresentationOptions value={presentation} disabled={busy} onChange={value => { setPresentation(value); invalidateRequest(); setProgress(null); }} />}
+        {!featuredExample && formatOptions}
         {entry.id === 'review-helper' && (review?.batches ?? 0) > 0 && onReviewBatches && <button type="button" className="review-batches-entry" data-agent-id="pet-selection.detail.review-batches" onClick={onReviewBatches}>
           <span>문제 묶음 {review!.batches}</span>{review!.due > 0 && <small>오늘 복습 {review!.due}</small>}<span aria-hidden="true">→</span></button>}
-        <section className="pet-detail-limit" data-agent-id="pet-selection.detail.requirements" aria-label="사용 안내">
-          <p>{entry.limit}</p>
-        </section>
+        {!featuredExample && useLimit}
         {!setupChat && !target && <fieldset className="composer-profile-choice composer-profiles pet-start-host" data-agent-id="pet-selection.composer.host" disabled={busy}><legend>시작할 곳</legend><div>{([['codex', 'Codex'], ['claude', 'Claude']] as const).map(([id, label]) => <label key={id}><input type="radio" name="pet-start-host" aria-label={label} checked={host === id} onChange={() => { updatePrefs({ host: id }); setProgress(null); setPendingChoice(null); }} /><span><strong>{label}</strong></span></label>)}</div></fieldset>}
         <div className="composer-action pet-start-action" data-agent-id="pet-selection.composer.action" data-next={startMode}>
           {startMode === 'apply' && confirmedTarget ? <section className="composer-applied" data-agent-id="pet-selection.composer.applied" aria-label="펫 적용 확인"><PetTaskReturn link={confirmedTarget} disconnected={disconnected} /></section>
@@ -602,6 +615,11 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
         {newRecords.length > 0 && <p className="composer-observed" role="status">새 작업 기록을 채팅에서 확인해 주세요.</p>}
         {!isDesktop && <p className="workspace-note">설치 앱에서 사용할 수 있어요.</p>}
         {overlayError && <p role="status">{overlayError}</p>}
+        </div>
+        {featuredExample && preview}
+        <div className="pet-start-preferences">
+        {featuredExample && formatOptions}
+        {featuredExample && useLimit}
         <div className="pet-start-summary"><span title={whereChat ? chatDetail(whereChat) : undefined}>{where} · {executionProfile?.label ?? '설정 확인'}</span>
           <button className="text-button" data-agent-id="pet-selection.composer.change" aria-expanded={changeOpen} disabled={busy} onClick={() => setChangeOpen(value => !value)}>시작 설정 <span aria-hidden="true">{changeOpen ? '⌃' : '⌄'}</span></button></div>
         {changeOpen && <section className="pet-start-change composer-settings" data-agent-id="pet-selection.composer.details" aria-label="시작 설정">
@@ -635,13 +653,10 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
             {destinations.length > 0 && <section className="composer-destinations" data-next={copied && !stale} aria-label="등록된 Codex 채팅">{destinations.map(link => <div key={targetKey(link)}><small title={chatDetail(link.target)}>{shortChat(link.target)}</small><PetTaskReturn link={link} disconnected={disconnected} /></div>)}</section>}
           </section>
         </section>}
+        </div>
         </section>
       </div>
-      <div className="workspace-detail-preview" data-agent-id="pet-selection.detail.preview">
-        <ResultPreview entry={entry} />
-        <PetDetailExample entry={entry} onUseExample={canUseExample ? fillExample : undefined} busy={busy} />
-        <PetDetailSource entry={entry} />
-      </div>
+      {!featuredExample && preview}
     </div>
   </section>}</>;
 }

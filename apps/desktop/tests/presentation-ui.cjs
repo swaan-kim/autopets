@@ -52,7 +52,7 @@ exports.runPresentationChecks = async ({ newPage, mockBridge, fixture, origin, s
   }
   const small = await newPage({ width: 390, height: 844 }); await mockBridge(small, base); await small.goto(origin); await chooseRole(small, '발표자료 만들기');
   assert.equal(await small.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  const panel = small.locator('.workspace-detail-content'), preview = small.locator('.workspace-detail-preview');
+  const panel = small.getByLabel('펫에게 맡길 일', { exact: true }), preview = small.locator('.workspace-detail-preview');
   assert.ok((await panel.boundingBox()).y < (await preview.boundingBox()).y, 'input is before the large preview on a narrow screen');
   await small.locator('.presentation-design summary').focus(); await small.keyboard.press('Enter');
   await small.getByLabel('발표자료 분위기·색상 (선택)', { exact: true }).waitFor();

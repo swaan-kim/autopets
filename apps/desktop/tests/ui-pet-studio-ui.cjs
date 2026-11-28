@@ -13,18 +13,23 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     await page.getByRole('button', { name: entry.category === 'daily' ? '일상' : '업무', exact: true }).click();
     // The same authored example is shown on the card, in the detail screen and enlarged (#82).
     const card = page.getByRole('button', { name: `${entry.name} 펫 선택`, exact: true });
-    const artwork = node => node.querySelector('[data-sample-kind]')?.textContent ?? node.querySelector('.result-thumbnail img')?.getAttribute('src');
+    const artwork = node => {
+      const portfolio = node.querySelector('.portfolio-example');
+      if (portfolio) return portfolio.dataset.device + portfolio.textContent;
+      return node.querySelector('.cafe-print, .report-slide, .result-sample-art, .sample-travel-cover')?.textContent
+        ?? node.querySelector('[data-sample-kind]')?.textContent;
+    };
     const cardArtwork = await card.evaluate(artwork);
     assert.ok(cardArtwork, 'the card shows a result example');
     assert.equal(await card.locator('button, details').count(), 0, 'a card preview has no nested controls');
-    if (entry.id === 'travel-plan' || entry.id === 'ui-webpage') {
-      const expected = entry.id === 'travel-plan' ? ['gwangalli.webp'] : ['desktop.webp', 'mobile.webp'];
+    if (entry.id === 'travel-plan' || entry.id === 'marketing-copy') {
+      const expected = entry.id === 'travel-plan' ? ['gwangalli.webp'] : ['strawberry-latte.webp'];
       const assets = await card.locator('.result-thumbnail img').evaluateAll(images => Promise.all(images.map(async image => {
         image.loading = 'eager';
         await image.decode();
         return new URL(image.src).pathname.split('/').pop();
       })));
-      assert.deepEqual(assets, expected, 'the tourism photo and responsive site screens load from bundled examples');
+      assert.deepEqual(assets, expected, 'the location and drink photos load from bundled examples');
     }
     await card.click();
     // The card opens one detail screen: preview on the left, the request and one start button on the right.
@@ -58,9 +63,10 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     assert.equal(await example.getByText(entry.example, { exact: true }).isVisible(), true);
     await exampleToggle.press('Enter');
     const gallery = preview.getByRole('group', { name: '미리보기 화면', exact: true });
-    assert.equal(await gallery.getByRole('button').count(), entry.id === 'ui-webpage' ? 3 : 2);
-    const full = gallery.getByRole('button').first();
-    const section = gallery.getByRole('button').nth(1);
+    assert.equal(await gallery.getByRole('button').count(), ({ 'marketing-copy': 3, presentation: 4 }[entry.id] ?? 2));
+    const initialPage = entry.id === 'presentation' ? 1 : 0;
+    const full = gallery.getByRole('button').nth(initialPage);
+    const section = gallery.getByRole('button').nth(initialPage + 1);
     await section.focus();
     await page.keyboard.press('Enter');
     assert.equal(await full.getAttribute('aria-pressed'), 'false');
@@ -68,9 +74,8 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     const sectionArtwork = await preview.evaluate(artwork);
     assert.notEqual(sectionArtwork, cardArtwork, 'the second view shows a different part of the example');
     if (entry.id === 'ui-webpage') {
-      const programImage = preview.locator(':scope > .result-thumbnail img');
-      assert.match(await programImage.getAttribute('src'), /program\.webp$/);
-      await programImage.evaluate(image => image.decode());
+      assert.equal(await preview.locator('.portfolio-example').getAttribute('data-device'), 'mobile');
+      assert.deepEqual(await preview.locator('.portfolio-projects > span > b').allTextContents(), ['물결 전시', '잔향 EP']);
     }
     if (entry.id === 'study-helper') {
       const question = preview.getByText('책을 읽고 영화를 포기했다면?', { exact: true });
@@ -82,7 +87,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     }
     await enlarge.focus(); await page.keyboard.press('Enter'); await enlarged.waitFor();
     assert.equal(await enlarged.evaluate(artwork), sectionArtwork, 'enlarging keeps the selected example section');
-    await enlarged.getByRole('group', { name: '미리보기 화면', exact: true }).getByRole('button').first().click();
+    await enlarged.getByRole('group', { name: '미리보기 화면', exact: true }).getByRole('button').nth(initialPage).click();
     assert.equal(await enlarged.evaluate(artwork), cardArtwork, 'the enlarged view can switch parts without closing');
     await page.keyboard.press('Escape'); await enlarged.waitFor({ state: 'detached' });
     assert.equal(await full.getAttribute('aria-pressed'), 'true', 'the page keeps the part chosen in the enlarged view');

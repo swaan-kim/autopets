@@ -114,3 +114,19 @@
   .pet-start[data-role="presentation"] .workspace-detail-content { order: -1; }
   .pet-detail-example-request { max-width: 100%; }
 }
+
+.pet-start-lead, .pet-start-preferences { display: contents; }
+.pet-start .workspace-detail-layout[data-skill-showcase] { grid-template-rows: auto 1fr; row-gap: 14px; }
+.pet-start [data-skill-showcase] :is(.workspace-detail-content, .pet-detail-start) { display: contents; }
+.pet-start [data-skill-showcase] :is(.pet-start-lead, .pet-start-preferences) {
+  display: block; min-width: 0; padding: clamp(15px, 2vw, 24px); border: 1px solid var(--line); border-radius: 18px; background: white;
+}
+.pet-start [data-skill-showcase] .pet-start-lead { grid-area: 1 / 2; }
+.pet-start [data-skill-showcase] .pet-start-identity { margin-bottom: 16px; }
+.pet-start [data-skill-showcase] .pet-start-preferences { grid-area: 2 / 2; }
+.pet-start [data-skill-showcase] .workspace-detail-preview { grid-area: 1 / 1 / span 2; min-width: 0; }
+@media (max-width: 760px) {
+  .pet-start .workspace-detail-layout[data-skill-showcase] { grid-template-rows: auto; }
+  .pet-start [data-skill-showcase] :is(.pet-start-lead, .pet-start-preferences, .workspace-detail-preview) { grid-area: auto; }
+  .pet-start [data-skill-showcase] .composer-task textarea { min-height: 70px; }
+}
