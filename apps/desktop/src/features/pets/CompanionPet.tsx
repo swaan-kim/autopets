@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import sheets from '../../../public/assets/companion-v1/manifest.json';
 import { Pet, type PetMotion } from './Pet';
-import { claimCompletion, type CompanionState } from './companionMotion';
+import { claimCompletion, companionClips, type CompanionState } from './companionMotion';
 import { usePetVisibility } from './usePetVisibility';
 import { usePetPhysics } from './usePetPhysics';
 import { usePetSoftBody, useSoftMotion } from './usePetSoftBody';
@@ -9,22 +9,7 @@ import type { PetMotionInput } from './petMotionInput';
 import './companion.css';
 
 type Sheet = keyof typeof sheets.sheets;
-type Frame = [number, number];
-type Clip = { sheet: Sheet; frames: Frame[] };
-const clips: Record<string, Clip> = {
-  blink: { sheet: 'social', frames: [[0, 3600], [1, 90], [2, 110], [3, 180], [0, 1400]] },
-  greet: { sheet: 'social', frames: [[4, 200], [5, 160], [6, 260], [5, 140], [6, 220], [7, 250]] },
-  stretch: { sheet: 'social', frames: [[8, 400], [9, 500], [10, 750], [9, 350], [11, 600]] },
-  receive: { sheet: 'arrival', frames: Array.from({ length: 12 }, (_, index) => [index % 4, 90] as Frame) },
-  planning: { sheet: 'notes', frames: [[0, 1400], [1, 700], [2, 900], [3, 600], [0, 1800]] },
-  working: { sheet: 'paws', frames: [...Array.from({ length: 12 }, (_, i) => [[0, 1, 2, 1][i % 4], [210, 145, 130, 180][i % 4]] as Frame), [1, 1450], [0, 320]] },
-  waiting: { sheet: 'notes', frames: [[4, 240], [5, 300], [6, 400], [7, 600]] },
-  complete: { sheet: 'paws', frames: [[4, 250], [3, 340], [4, 300], [5, 700]] },
-  // Carried: paws up, with an occasional content blink.
-  held: { sheet: 'social', frames: [[10, 1400], [9, 180], [10, 1100]] },
-  // Being petted: one contented, eyes-closed pose that blends in and out.
-  petted: { sheet: 'social', frames: [[2, 1500], [0, 500]] },
-};
+const clips = companionClips;
 const stillFor = (state: CompanionState): [Sheet, number] => state === 'working' ? ['paws', 1] : state === 'error' ? ['social', 1] : state === 'planning' ? ['notes', 0] : state === 'waiting' ? ['notes', 7] : ['social', 0];
 // Each cell is moved so the paws stay on one baseline (see the manifest's
 // registration method); otherwise switching cells makes the whole pet jump.
@@ -76,7 +61,7 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
   const petting = state === 'idle' ? strokes : 0;
   const petted = useRef(0);
   const canReact = state !== 'idle' && state !== 'error';
-  usePetSoftBody(softCanvas, sprite, bodyElement, softOn && playing && !reduced && assets === 'ready', state === 'working' ? 'working' : state === 'error' ? 'still' : 'idle', motionInput);
+  const softNudge = usePetSoftBody(softCanvas, sprite, bodyElement, softOn && playing && !reduced && assets === 'ready', motionInput);
 
   useEffect(() => {
     let disposed = false;
@@ -173,7 +158,11 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
       paint(clip.sheet, clip.frames[0][0]);
       // A new clip gets a small body settle so the pose change reads as movement;
       // a repeated blink/work loop does not, so a settled pet schedules no frames.
-      if (name !== lastClip.current && name !== 'blink' && name !== 'held') kick.current(name === 'receive' || name === 'complete' ? 'hop' : 'nudge', name === 'receive' ? 0.7 : name === 'complete' ? 1 : name === 'greet' ? 0.5 : 0.25);
+      if (name !== lastClip.current && name !== 'blink' && name !== 'held') {
+        const strength = name === 'receive' ? 0.7 : name === 'complete' ? 1 : name === 'greet' ? 0.5 : 0.25;
+        kick.current(name === 'receive' || name === 'complete' ? 'hop' : 'nudge', strength);
+        softNudge(strength); // the ears, tuft and tail flop along with the body
+      }
       lastClip.current = name;
       const duration = clip.frames.reduce((sum, frame) => sum + frame[1], 0);
       let offset = 0;
