@@ -78,8 +78,11 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
       assert.deepEqual(await preview.locator('.portfolio-projects > span > b').allTextContents(), ['물결 전시', '잔향 EP']);
     }
     if (entry.id === 'study-helper') {
-      const question = preview.getByText('책을 읽고 영화를 포기했다면?', { exact: true });
-      const answer = preview.getByText('영화에서 얻었을 즐거움이 기회비용이에요.', { exact: true });
+      // The first question is shown worked out, the way the pet asks it: four choices, one marked.
+      assert.equal(await preview.locator('.sample-choice li').count(), 4);
+      assert.deepEqual(await preview.locator('.sample-choice li[data-correct]').allTextContents(), ['②영화에서 얻었을 즐거움정답']);
+      const question = preview.getByText('친구를 만나려고 한 시간 일하는 걸 포기했다면?', { exact: true });
+      const answer = preview.getByText('시급이 1만 원이었다면, 일을 해서 받을 수 있던 1만 원이 기회비용이에요.', { exact: true });
       assert.equal(await answer.isVisible(), false, 'the practice answer stays hidden until asked for');
       await question.press('Enter');
       assert.equal(await answer.isVisible(), true);

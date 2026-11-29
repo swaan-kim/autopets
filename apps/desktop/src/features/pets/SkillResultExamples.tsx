@@ -51,23 +51,31 @@ const statusRows = [
   ['메인 화면', '완료'], ['작업 목록', '완료'], ['상세 화면', '검토 중'],
 ];
 const remainingRows = [
-  ['문구 정리', '상세 화면의 버튼 이름 확정'], ['사용성 확인', '작업을 찾는 순서 점검'],
+  ['문구 정리', '상세 화면의 버튼 이름 확정', '6월 10일까지'], ['사용성 확인', '작업을 찾는 순서 점검', '6월 11일까지'],
 ];
 const scheduleRows = [
-  ['6월 10일', '상세 시안 검토'], ['6월 12일', '세 화면 최종 공유'],
+  ['6월 10일', '상세 시안 검토', '화요일'], ['6월 12일', '세 화면 최종 공유', '목요일'],
 ];
+const screens = ['메인 화면', '작업 목록', '상세 화면'];
 const slideTitles = ['팀 작업을 한눈에 보는 화면', '시안 3개 중 2개를 완성했어요', '상세 화면의 두 가지를 점검해요', '6월 12일에 세 화면을 공유해요'];
 
 function ReportSlide({ page }: { page: number }) {
   const rows = page === 1 ? statusRows : page === 2 ? remainingRows : scheduleRows;
+  const done = statusRows.filter(([, value]) => value === '완료').length;
+  // Each slide carries one picture of its point, so the middle of the slide is never empty.
   return <span className="report-slide" data-slide={page}>
     <span className="report-mast"><b>팀 프로젝트 중간보고</b><span>{String(page + 1).padStart(2, '0')} / 04</span></span>
     <strong className="report-title">{slideTitles[page]}</strong>
-    {page === 0 ? <span className="report-goal">메인·목록·상세 화면의 첫 시안을 팀에 공유해요.</span> :
-      <span className="report-rows">{rows.map(([label, value]) => <span key={label} data-complete={value === '완료' || undefined}>
+    {page === 0 ? <>
+      <span className="report-goal">메인·목록·상세 화면의 첫 시안을 팀에 공유해요.</span>
+      <span className="report-screens" aria-hidden="true">{screens.map(name => <span key={name}><span className="report-wireframe"><i /><i /><i /></span>{name}</span>)}</span>
+    </> : <>
+      {page === 1 && <span className="report-meter"><b>{done} / {statusRows.length} 완료</b><span aria-hidden="true"><i style={{ width: `${done / statusRows.length * 100}%` }} /></span></span>}
+      <span className="report-rows" data-kind={page === 1 ? 'status' : page === 2 ? 'todo' : 'schedule'}>{rows.map(([label, value, extra]) => <span key={label} data-complete={value === '완료' || undefined}>
         {page === 1 && <span className="report-wireframe" aria-hidden="true"><i /><i /><i /></span>}
-        <b>{label}</b><span>{value}</span>
-      </span>)}</span>}
+        <b>{label}</b><span>{value}</span>{extra && <small>{extra}</small>}
+      </span>)}</span>
+    </>}
   </span>;
 }
 
