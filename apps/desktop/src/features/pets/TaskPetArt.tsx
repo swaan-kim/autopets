@@ -9,6 +9,8 @@ import type { CompanionState } from './companionMotion';
 import type { PetMotionInput } from './petMotionInput';
 import './visual-cards.css';
 import './result-preview.css';
+import { Segmented } from '../../app/shared/Segmented';
+import { useEnter, usePresence } from '../../app/motion';
 
 // Presentation only: a prop describes the role, never a connected or running tool.
 export function TaskPetArt({ entry, motion = 'idle', paused = true, small = false, state, runKey, interactive = true, example = false, motionInput }: { entry?: PetCatalogEntry; motion?: PetMotion; paused?: boolean; small?: boolean; state?: CompanionState; runKey?: string; interactive?: boolean; example?: boolean; motionInput?: PetMotionInput }) {
@@ -58,6 +60,8 @@ function ResultArtwork({ entry, page, compact = false }: { entry: PetCatalogEntr
 export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEntry; compact?: boolean }) {
   const [page, setPage] = useState(() => firstExamplePage(entry.id));
   const [open, setOpen] = useState(false);
+  const shown = usePresence(open);
+  const figure = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -69,6 +73,8 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
     close.current?.focus();
     return () => { element.close(); trigger.current?.focus(); };
   }, [open]);
+  // A different page of the example appears in place (here and in the enlarged view).
+  useEnter(figure, page, ':scope > :not(.result-preview-toolbar, figcaption, dialog), :scope > dialog > .result-example-full');
 
   const sections = resultSections[entry.id];
   const format = sections?.format ?? entry.output;
@@ -78,7 +84,7 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
   </span>;
 
   const pages = skillExamplePages[entry.id] ?? sections?.views ?? [];
-  const viewPicker = pages.length > 1 && <div className="result-gallery-views example-page-picker" role="group" aria-label="미리보기 화면"
+  const viewPicker = pages.length > 1 && <Segmented className="result-gallery-views example-page-picker" role="group" aria-label="미리보기 화면"
     onKeyDown={event => {
       const keys: Record<string, number> = { ArrowLeft: Math.max(0, page - 1), ArrowRight: Math.min(pages.length - 1, page + 1), Home: 0, End: pages.length - 1 };
       if (!(event.key in keys)) return;
@@ -88,8 +94,8 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
       event.currentTarget.querySelectorAll('button')[next]?.focus();
     }}>
     {pages.map((label, index) => <button type="button" key={label} aria-pressed={page === index} onClick={() => setPage(index)}>{label}</button>)}
-  </div>;
-  return <figure className="result-preview visual-result-preview designed-result"
+  </Segmented>;
+  return <figure ref={figure} className="result-preview visual-result-preview designed-result"
     aria-label={`${entry.name} 결과 예시`} data-evidence="design-example">
     <div className="result-preview-toolbar">
       {viewPicker || <span className="result-preview-caption">결과 미리보기</span>}
@@ -97,7 +103,7 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
     </div>
     <ResultArtwork entry={entry} page={page} />
     <figcaption><span>{format}</span><small>디자인 예시</small></figcaption>
-    {open && <dialog ref={dialog} className="result-example-dialog"
+    {shown && <dialog ref={dialog} className="result-example-dialog"
       aria-label={`${entry.name} 디자인 예시`}
       onCancel={() => setOpen(false)}
       onClick={event => {

@@ -5,6 +5,8 @@ import { command } from '../../bridge/command';
 import { PET_NAMES } from './constants';
 import { ItemIcon, PetDressed } from './petCustomArt';
 import './pet-custom.css';
+import { Segmented } from '../../app/shared/Segmented';
+import { useEnter } from '../../app/motion';
 
 export type PetCustomScreen = 'hub' | 'evolution' | 'decorate';
 type Item = (typeof config.items)[number];
@@ -132,6 +134,8 @@ function Decorate({ custom }: { custom: Custom }) {
   const showTab = (next: 'mine' | 'buy') => { setTab(next); setTrying(null); };
   const toggle = (item: Item) => void custom.wear(item.id, view.worn[item.slot] !== item.id);
   const buy = async (item: Item) => { if (await custom.buy(item.id)) setTrying(null); };
+  const panel = useRef<HTMLElement>(null);
+  useEnter(panel, `${tab}:${slot}`, ':scope > :not(.pet-custom-toolbar, .pet-custom-slots)');
   return <div className="pet-custom-layout">
     <aside className="pet-custom-showcase" data-agent-id="pet-selection.custom.preview">
       {trying && <span className="pet-custom-trying">입어보는 중</span>}
@@ -146,12 +150,12 @@ function Decorate({ custom }: { custom: Custom }) {
       </>}
       {custom.error && <p className="error" role="alert">{custom.error}</p>}
     </aside>
-    <section className="pet-custom-panel">
+    <section ref={panel} className="pet-custom-panel">
       <div className="pet-custom-toolbar">
-        <div className="workspace-shelf-tabs" role="group" aria-label="꾸미기" data-agent-id="pet-selection.custom.tabs">
+        <Segmented className="workspace-shelf-tabs" role="group" aria-label="꾸미기" data-agent-id="pet-selection.custom.tabs">
           <button aria-pressed={tab === 'mine'} data-agent-id="pet-selection.custom.tab.mine" onClick={() => showTab('mine')}>내 아이템</button>
           <button aria-pressed={tab === 'buy'} data-agent-id="pet-selection.custom.tab.buy" onClick={() => showTab('buy')}>구매</button>
-        </div>
+        </Segmented>
         <Coins value={view.coins} />
       </div>
       <div className="pet-custom-slots" role="group" aria-label="아이템 분류" data-agent-id="pet-selection.custom.slots">

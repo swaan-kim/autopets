@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { PetJob, PetLink, PetRecommendation, PetRoleSnapshot, PetRoleTemplate, ReviewSummary, SavedPet, SetupState, Snapshot, WorkflowModel, WorkflowReasoning } from '@autopets/contracts/types';
 import template from '../../../../../packages/contracts/data/ui-pet.json';
 import routing from '../../../../../packages/contracts/data/routing-profiles.json';
@@ -21,6 +21,7 @@ import { PresentationOptions, defaultPresentation, type PresentationPreferences 
 
 import { usePetFavorites } from './usePetFavorites';
 import './ui-pet-studio.css';
+import { enter as enterScreen } from '../../app/motion';
 import './first-success.css';
 import './pet-composer-simple.css';
 
@@ -174,6 +175,10 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
   const matchingLinks = saved && !dirty && !staleSaved ? links.filter(link => link.connected && link.savedPet?.id === saved.id && link.savedPet.revision === saved.revision) : [];
   const uiPets = library.snapshot.pets.filter(pet => catalogFor(pet.template));
   const entry = catalogFor(draft) ?? petCatalog.find(item => item.id === 'ui-webpage')!;
+  // Pet list ↔ detail (and "← 돌아가기"): whichever screen is now shown appears in place.
+  const listScreen = useRef<HTMLDivElement>(null), detailScreen = useRef<HTMLElement>(null), firstScreen = useRef(true);
+  const screen = open ? `detail:${entry.id}` : 'list';
+  useLayoutEffect(() => { if (firstScreen.current) { firstScreen.current = false; return; } enterScreen([open ? detailScreen.current : listScreen.current]); }, [screen]);
   const favoriteId = saved ? `saved:${saved.id}` : `template:${entry.id}`;
   const savedChanged = Boolean(saved && !dirty && library.loaded && !library.error && !library.snapshot.pets.some(pet => pet.id === saved.id && pet.revision === saved.revision));
   const stale = staleSaved || savedChanged;
@@ -564,10 +569,10 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
   const useLimit = (<section className="pet-detail-limit" data-agent-id="pet-selection.detail.requirements" aria-label="사용 안내">
           <p>{entry.limit}</p>
         </section>);
-  return <><div hidden={open}>
+  return <><div ref={listScreen} hidden={open}>
     {browsing && (view === 'catalog' || view === 'saved') && <div className="pet-recommendation-banner" role="status" data-agent-id="pet-selection.recommendation-banner"><p>Codex 요청 “{browsing.request && browsing.request.length > 60 ? `${browsing.request.slice(0, 60)}…` : browsing.request}”에 쓸 펫을 골라 주세요.</p><button className="text-button" onClick={() => setBrowsing(null)}>요청 없이 둘러보기</button></div>}
     {(view === 'home' || view === 'pets') && shownRecommendations.map(item => <PetRecommendationCard key={item.id} item={item} linked={links.some(link => link.target.threadId === item.target.threadId)} />)}
-    <PetWorkspace view={view} navigationRevision={navigationRevision} active={active && !open} category={category} onCategory={setCategory} links={links} disconnected={disconnected} legacy={legacy} jobs={jobs} pets={uiPets} favorites={favorites.ids} onFavorite={favorites.toggle} onSelect={chooseEntry} onSaved={openSaved} onNewTask={startAnother} onBrowse={onBrowse} error={favorites.error || library.error} /></div>{open && <section className="workspace-role-detail pet-start" data-agent-scope="pet-selection" data-agent-id="pet-selection.detail" data-role={entry.id} aria-label={`${entry.name} 살펴보기`}>
+    <PetWorkspace view={view} navigationRevision={navigationRevision} active={active && !open} category={category} onCategory={setCategory} links={links} disconnected={disconnected} legacy={legacy} jobs={jobs} pets={uiPets} favorites={favorites.ids} onFavorite={favorites.toggle} onSelect={chooseEntry} onSaved={openSaved} onNewTask={startAnother} onBrowse={onBrowse} error={favorites.error || library.error} /></div>{open && <section ref={detailScreen} className="workspace-role-detail pet-start" data-agent-scope="pet-selection" data-agent-id="pet-selection.detail" data-role={entry.id} aria-label={`${entry.name} 살펴보기`}>
     <button className="text-button workspace-detail-back" data-agent-id="pet-selection.detail.back" disabled={busy} onClick={close}>← 돌아가기</button>
     <div className="workspace-detail-layout" data-skill-showcase={featuredExample || undefined}>
       <div className="workspace-detail-content pet-detail-overview" data-agent-id="pet-selection.composer" aria-label="펫에게 맡기기">
