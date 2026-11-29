@@ -14,7 +14,8 @@ const clips: Record<string, Clip> = {
   blink: { sheet: 'social', frames: [[0, 3600], [1, 90], [2, 110], [3, 180], [0, 1400]] },
   greet: { sheet: 'social', frames: [[4, 200], [5, 160], [6, 260], [5, 140], [6, 220], [7, 250]] },
   stretch: { sheet: 'social', frames: [[8, 400], [9, 500], [10, 750], [9, 350], [11, 600]] },
-  receive: { sheet: 'arrival', frames: Array.from({ length: 12 }, (_, index) => [index % 4, 90] as Frame) },
+  // Running in with the paper: four laps of the run cycle, a little slower so it reads as running.
+  receive: { sheet: 'arrival', frames: Array.from({ length: 16 }, (_, index) => [index % 4, 120] as Frame) },
   planning: { sheet: 'notes', frames: [[0, 1400], [1, 700], [2, 900], [3, 600], [0, 1800]] },
   working: { sheet: 'paws', frames: [...Array.from({ length: 12 }, (_, i) => [[0, 1, 2, 1][i % 4], [210, 145, 130, 180][i % 4]] as Frame), [1, 1450], [0, 320]] },
   waiting: { sheet: 'notes', frames: [[4, 240], [5, 300], [6, 400], [7, 600]] },
