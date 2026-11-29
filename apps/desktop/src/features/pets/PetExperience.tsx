@@ -5,6 +5,7 @@ import { petCatalog, type PetCatalogEntry } from './petCatalog';
 import type { CompanionState } from './companionMotion';
 import { usePetVisibility } from './usePetVisibility';
 import './pet-experience.css';
+import { usePresence } from '../../app/motion';
 
 const entry = petCatalog.find(item => item.id === 'ui-webpage')!;
 const source = skillSourceFor(entry);
@@ -24,6 +25,7 @@ export function PetExperience({ active, onSelect }: { active: boolean; onSelect:
   const [take, setTake] = useState(0);
   const [demoOpen, setDemoOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const expandedShown = usePresence(expanded);   // the picture stays while the window closes
   const [resultFailed, setResultFailed] = useState(false);
   const resultTrigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -74,7 +76,7 @@ export function PetExperience({ active, onSelect }: { active: boolean; onSelect:
     </details>
     <dialog ref={dialog} className="experience-expanded" aria-label="실제 제작 웹페이지 예시" onCancel={() => setExpanded(false)} onClose={() => setExpanded(false)}>
       <header><span>실제 제작 예시 · 2026.10.12</span><button ref={closeButton} className="text-button" onClick={() => setExpanded(false)}>닫기 <span aria-hidden="true">×</span></button></header>
-      {expanded && <img src={resultImage} alt="2026년 10월 12일 검증한 가상 행사 웹페이지 결과 전체 화면" />}
+      {expandedShown && <img src={resultImage} alt="2026년 10월 12일 검증한 가상 행사 웹페이지 결과 전체 화면" />}
       <p>이전 검증 결과예요. 현재 요청의 실시간 생성 화면은 아니에요.</p>
     </dialog>
   </section>;

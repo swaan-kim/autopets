@@ -1,4 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Segmented } from '../../app/shared/Segmented';
+import { useEnter } from '../../app/motion';
 import type { PetJob, PetLink, SavedPet } from '@autopets/contracts/types';
 import { PetJobList } from './PetJobs';
 import { ResearchSkills } from './ResearchSkills';
@@ -61,7 +63,11 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
   const liveCard = (link: PetLink, home = false) => <article className={`workspace-live-card pet-card-${link.slot}`} key={JSON.stringify(link.target)}><ExplicitPet link={link} disconnected={disconnected} compact showPet={!home} onNewTask={catalogFor(link.template) ? onNewTask : undefined} /></article>;
   const recent = groups.flatMap(([group]) => links.filter(link => groupFor(link, disconnected) === group)).slice(0, 3);
   const catalogVisible = view === 'catalog' || view === 'saved';
-  return <div className="pet-workspace-v2" data-view={view} data-agent-scope={catalogVisible ? 'pet-selection' : undefined}>
+  const root = useRef<HTMLDivElement>(null);
+  // Switching shelves or the 펫 커스텀 screens: the content under the heading appears in place.
+  useEnter(root, `${shelfTab}:${customScreen}`, ':scope > :not(.workspace-heading)');
+  useEnter(root, category, '.workspace-role-grid');
+  return <div ref={root} className="pet-workspace-v2" data-view={view} data-agent-scope={catalogVisible ? 'pet-selection' : undefined}>
     {view === 'home' && <PetHome active={active} connectedCount={disconnected ? 0 : links.filter(link => link.connected).length} onBrowse={onBrowse}>
       {recent.length > 0 && <section className="pet-home-resume" aria-label="이어서 할 일"><h2>이어서 할 일</h2><div className="pet-home-resume-grid">{recent.map(link => liveCard(link, true))}</div></section>}{legacy}
     </PetHome>}
@@ -77,11 +83,11 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
     {catalogVisible && !(shelfTab === 'saved' && customScreen && custom.view) && <>
         <header className="workspace-heading">
           <h1>펫 고르기</h1>
-          <div className="workspace-shelf-tabs" data-agent-id="pet-selection.shelf" role="group" aria-label="펫 보관함">
+          <Segmented className="workspace-shelf-tabs" data-agent-id="pet-selection.shelf" role="group" aria-label="펫 보관함">
             <button aria-pressed={shelfTab === 'all'} onClick={() => setShelfTab('all')}>펫 둘러보기</button>
             <button aria-pressed={shelfTab === 'skills'} onClick={() => setShelfTab('skills')}>스킬·도구</button>
             <button aria-pressed={shelfTab === 'saved'} onClick={() => setShelfTab('saved')}>내 펫</button>
-          </div>
+          </Segmented>
         </header>
         {shelfTab === 'skills' ? <ResearchSkills links={disconnected ? [] : links} /> : shelfTab === 'saved' ? <>
           <PetCustomButton custom={custom} onOpen={() => setCustomScreen('hub')} />
@@ -90,9 +96,9 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
         </> : <>
           <section className="workspace-library" aria-label="할 일 고르기">
             <div className="workspace-library-heading">
-              <div className="pet-category-tabs" data-agent-id="pet-selection.categories" role="group" aria-label="할 일 분류">
+              <Segmented className="pet-category-tabs" data-agent-id="pet-selection.categories" role="group" aria-label="할 일 분류">
                 {(['all', 'daily', 'work'] as const).map(id => <button key={id} aria-pressed={category === id} onClick={() => onCategory(id)}>{categoryNames[id]}</button>)}
-              </div>
+              </Segmented>
             </div>
             <div className="workspace-role-grid">
               {petCatalog.filter(entry => category === 'all' || entry.category === category).map(entry => (

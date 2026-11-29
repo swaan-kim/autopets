@@ -27,6 +27,7 @@ const { runPresentationChecks } = require('./presentation-ui.cjs');
 const roleTemplates = require('../../../packages/contracts/data/roles.json');
 const petCustomConfig = require('../../../packages/contracts/data/pet-custom.json');
 const { runPetCustomChecks } = require('./pet-custom-ui.cjs');
+const { runMotionChecks } = require('./motion-ui.cjs');
 
 const origin = process.env.AUTOPETS_UI_URL || 'http://127.0.0.1:1420';
 const screenshot = path.resolve(process.env.AUTOPETS_SCREENSHOT || path.join(__dirname, '../../../work/native-ui-manager.png'));
@@ -418,6 +419,12 @@ async function mockBridge(page, initial, initialAssistance = assistanceFixture, 
       const screenshots = await runPetDiscoveryChecks({ newPage, mockBridge, fixture, origin, screenshotDir: path.dirname(screenshot), checks });
       assert.deepEqual(errors, []);
       console.log(JSON.stringify({ fixtureOnly: true, nativeWindowsTested: false, screenshots, checks, pageErrors: errors }, null, 2));
+      return;
+    }
+    if (process.env.AUTOPETS_UI_MOTION_ONLY === '1') {
+      const videos = await runMotionChecks({ newPage, mockBridge, fixture, origin, checks, recordVideo: process.env.AUTOPETS_UI_MOTION_VIDEO === '1' });
+      assert.deepEqual(errors, []);
+      console.log(JSON.stringify({ fixtureOnly: true, nativeWindowsTested: false, videos, checks, pageErrors: errors }, null, 2));
       return;
     }
     if (process.env.AUTOPETS_UI_PET_CUSTOM_ONLY === '1') {
@@ -821,6 +828,8 @@ async function mockBridge(page, initial, initialAssistance = assistanceFixture, 
     graphScreenshots.push(...await runPromptIdeaChecks({ newPage, mockBridge, fixture, origin, screenshotDir: path.dirname(screenshot), checks }));
     await closeFixturePages();
     graphScreenshots.push(...await runPetCustomChecks({ newPage, mockBridge, fixture, origin, screenshotDir: path.dirname(screenshot), checks }));
+    await closeFixturePages();
+    await runMotionChecks({ newPage, mockBridge, fixture, origin, checks });
     await closeFixturePages();
     graphScreenshots.push(...await runFirstSuccessChecks({ newPage, mockBridge, fixture, origin, screenshotDir: path.dirname(screenshot), checks }));
     await closeFixturePages();

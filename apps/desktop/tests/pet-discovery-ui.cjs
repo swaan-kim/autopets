@@ -29,7 +29,7 @@ exports.runPetDiscoveryChecks = async ({newPage,mockBridge,fixture,origin,screen
  await toolToggle.press('Enter');
  await tools.getByRole('button', { name: '발표자료 열기', exact: true }).waitFor();
  await toolToggle.press('Enter');
- assert.equal(await tools.isVisible(), false);
+ await tools.waitFor({ state: 'hidden' });   // it folds away (app motion) before it hides
  assert.equal(await page.evaluate(() => window.__uiTest.calls.some(call => call.name === 'start_hub_entry')), false);
  await page.evaluate(() => {
    const original = window.__TAURI_INTERNALS__.invoke;

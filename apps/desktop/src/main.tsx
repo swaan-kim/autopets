@@ -6,6 +6,9 @@ import './features/tasks/TaskList.css';
 import './app/manager.css';
 import './features/pets/workspace.css';
 import './app/readable-type.css';
+import { installMotion } from './app/motion';
+
+installMotion();
 
 const Feedback = import.meta.env.DEV && import.meta.env.VITE_AGENTATION === '1'
   ? React.lazy(() => import('./development/Feedback')) : null;

@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { petCatalog, type PetCatalogEntry } from './petCatalog';
 export function FavoriteButton({ selected, onClick, disabled = false, label = 'UI 제작 펫 즐겨찾기' }: { selected: boolean; onClick: () => void; disabled?: boolean; label?: string }) {
-  return <button type="button" className="pet-favorite-button" aria-label={label} aria-pressed={selected} disabled={disabled} onClick={onClick}><span aria-hidden="true">{selected ? '★' : '☆'}</span>{selected ? '즐겨찾는 펫' : '즐겨찾기'}</button>;
+  // The star pops only when the user turns it on, not when a favorite is first shown.
+  const [pressed, setPressed] = useState(false);
+  return <button type="button" className="pet-favorite-button" aria-label={label} aria-pressed={selected} data-pop={pressed && selected ? '' : undefined} disabled={disabled} onClick={() => { setPressed(true); onClick(); }}><span aria-hidden="true">{selected ? '★' : '☆'}</span>{selected ? '즐겨찾는 펫' : '즐겨찾기'}</button>;
 }
 
 export function PetIntroduction({ entry = petCatalog.find(item => item.id === 'ui-webpage')! }: { entry?: PetCatalogEntry }) {

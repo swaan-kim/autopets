@@ -15,6 +15,20 @@
   font-size: 14px;
   --line: #e4e4e4;
   --muted: #848484;
+  /* Motion. The springs are computed once at start-up (app/motion.ts) and replace these
+     fallbacks where `linear()` is supported. Large things (height, popups) use --spring, small
+     things (tab pill, buttons, star) use --bounce. */
+  --spring: cubic-bezier(.32, .72, 0, 1); --spring-d: .5s;
+  --bounce: cubic-bezier(.34, 1.4, .64, 1); --bounce-d: .45s;
+  --fade-d: .2s;
+  --seg-grow-x: 1.1; --seg-grow-y: 1.28; --seg-grow-radius: 12px;
+  --seg-grow-shadow: 0 10px 24px rgba(0, 0, 0, .20), 0 2px 6px rgba(0, 0, 0, .10);
+  --press-scale: .96; --press-d: .09s;
+  --star-from: .6;
+  --menu-scale: .96;
+  --sheet-rise: 60px; --sheet-scale: .9;
+  --sheet-back-scale: .965; --sheet-back-radius: 18px; --sheet-back-color: #e3e5e8;
+  interpolate-size: allow-keywords;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -237,7 +251,10 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding: 17px 0 0;
 .overlay-panel .observation-stats { padding: 12px 9px; }
 .overlay-panel .detail-status .muted { font-size: 9px; }
 .unread-dot { display: inline-block; width: 5px; height: 5px; background: #959595; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::details-content, *::backdrop { animation: none !important; transition: none !important; }
+  :root { --spring-d: 0s; --bounce-d: 0s; --fade-d: 0s; --press-d: 0s; }
+}
 .assistance-page { max-width: 920px; margin-inline: auto; padding-bottom: 30px; }
 /* Shared secondary text is a little darker on this settings screen only. */
 .app-shell .assistance-page :is(.page-heading p, .eyebrow, .field-label, .mode-fieldset legend, .mode-option small, .status-badge, .text-button:not(.danger-text)) { color: #5c5c5c; }
@@ -357,3 +374,64 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding: 17px 0 0;
 }
 @media (max-height: 560px) {
 }
+
+/* ── Motion (main window only; values in :root above and app/motion.ts) ───────────────── */
+/* 1. Tab bars: one floating pill (shared/Segmented.tsx). Each bar keeps its own pill look. */
+.seg { position: relative; isolation: isolate; touch-action: pan-y; }
+.seg > button { position: relative; z-index: 1; }
+.seg > .seg-thumb { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: var(--seg-radius, 9px); background: var(--seg-pill, #fff); box-shadow: var(--seg-shadow, 0 1px 3px #232b3220); }
+.seg > .seg-thumb[hidden] { display: none; }
+.seg[data-ready] > .seg-thumb { transition: translate var(--bounce-d) var(--bounce), width var(--bounce-d) var(--bounce), height var(--bounce-d) var(--bounce), scale var(--bounce-d) var(--bounce), border-radius var(--bounce-d) var(--bounce), box-shadow var(--bounce-d) var(--bounce); }
+/* While dragging the pill sits under the finger at once; only its size animates. */
+.seg[data-dragging] > .seg-thumb { transition-property: scale, border-radius, box-shadow; }
+.seg[data-pressing]:not([data-seg=line]) > .seg-thumb { scale: var(--seg-grow-x) var(--seg-grow-y); border-radius: var(--seg-grow-radius); box-shadow: var(--seg-grow-shadow); }
+.seg:has(> .seg-thumb:not([hidden])) > button { background: transparent !important; box-shadow: none !important; }
+.result-gallery-views.seg { --seg-pill: #fff; --seg-shadow: 0 1px 3px #232b3220; --seg-radius: 9px; }
+.workspace-shelf-tabs.seg { --seg-pill: #eef1f3; --seg-shadow: none; --seg-radius: 8px; }
+.pet-category-tabs.seg { --seg-pill: #fff; --seg-shadow: 0 2px 6px #37373710; --seg-radius: 100px; }
+.prompt-idea-filters.seg { --seg-pill: #fff; --seg-shadow: 0 1px 5px #39452c10; --seg-radius: 18px; }
+.assistance-tabs.seg { --seg-pill: #848484; --seg-shadow: none; --seg-radius: 2px; }
+.assistance-tabs.seg > button[aria-selected="true"] { border-bottom-color: transparent; }
+
+/* 3. Folding sections open and close by height; their chevrons turn 180°. */
+.app-shell details::details-content { height: 0; opacity: 0; overflow: clip; transition: height var(--spring-d) var(--spring), opacity var(--spring-d) var(--spring), content-visibility var(--spring-d) allow-discrete; }
+/* Opening shows the content from the first frame; only closing keeps it rendered until folded. */
+.app-shell details[open]::details-content { height: auto; opacity: 1; transition: height var(--spring-d) var(--spring), opacity var(--spring-d) var(--spring); }
+.app-shell summary::after { transition: transform var(--spring-d) var(--spring), margin var(--spring-d) var(--spring); }
+/* The settings menu floats, so it fades and grows instead of unfolding. */
+.app-shell details.app-settings::details-content { height: auto; opacity: 1; overflow: visible; }
+.app-settings .settings-menu { transform-origin: top right; transition: opacity var(--spring-d) var(--spring), scale var(--spring-d) var(--spring); }
+.app-settings:not([open]) .settings-menu { opacity: 0; scale: var(--menu-scale); pointer-events: none; }
+@starting-style { .app-settings[open] .settings-menu { opacity: 0; scale: var(--menu-scale); } }
+
+/* 4. Popups rise into place while the app behind steps back. */
+.modal-host { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; }
+.modal-host::backdrop { background: transparent; }
+.modal-backdrop { transition: opacity var(--spring-d) var(--spring); }
+.modal-backdrop > .modal { transition: opacity var(--spring-d) var(--spring), translate var(--spring-d) var(--spring), scale var(--spring-d) var(--spring); }
+@starting-style {
+  .modal-backdrop { opacity: 0; }
+  .modal-backdrop > .modal { opacity: 0; translate: 0 var(--sheet-rise); scale: var(--sheet-scale); }
+}
+[data-exiting], [data-exiting] * { transition: none !important; pointer-events: none !important; }
+.app-shell dialog:not(.modal-host) { transition: opacity var(--spring-d) var(--spring), translate var(--spring-d) var(--spring), scale var(--spring-d) var(--spring), overlay var(--spring-d) allow-discrete, display var(--spring-d) allow-discrete; }
+.app-shell dialog:not(.modal-host):not([open]) { opacity: 0; translate: 0 var(--sheet-rise); scale: var(--sheet-scale); }
+.app-shell dialog::backdrop { transition: opacity var(--spring-d) var(--spring), overlay var(--spring-d) allow-discrete, display var(--spring-d) allow-discrete; }
+.app-shell dialog:not([open])::backdrop { opacity: 0; }
+@starting-style {
+  .app-shell dialog[open]:not(.modal-host) { opacity: 0; translate: 0 var(--sheet-rise); scale: var(--sheet-scale); }
+  .app-shell dialog[open]::backdrop { opacity: 0; }
+}
+@property --sheet-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+:root { transition: background-color var(--spring-d) var(--spring); }
+.app-shell { --sheet-r: 0px; transform-origin: 50% calc(var(--scroll-y, 0px) + 50vh); transition: scale var(--spring-d) var(--spring), --sheet-r var(--spring-d) var(--spring), clip-path var(--spring-d) allow-discrete; }
+:root:has(.app-shell dialog:modal) { background-color: var(--sheet-back-color); }
+:root:has(.app-shell dialog:modal) .app-shell { --sheet-r: var(--sheet-back-radius); scale: var(--sheet-back-scale); clip-path: inset(var(--scroll-y, 0px) 0 calc(100% - var(--scroll-y, 0px) - 100vh) round var(--sheet-r)); }
+
+/* 5. Pressing: buttons and cards give a little, then spring back. */
+:where(.app-shell) button { transition: background .15s, scale var(--bounce-d) var(--bounce); }
+:where(.app-shell) button:not(:disabled):active { scale: var(--press-scale); transition: background .15s, scale var(--press-d) ease-out; }
+.seg > button:active { scale: none; }
+.pet-favorite-button > span:first-child { display: inline-block; }
+.pet-favorite-button[data-pop] > span:first-child { animation: star-pop var(--bounce-d) var(--bounce); }
+@keyframes star-pop { from { scale: var(--star-from); } to { scale: 1; } }

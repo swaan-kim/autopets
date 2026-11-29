@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { isDesktop } from '../bridge/command';
+import { useEnter } from './motion';
 
 export type ManagerSection = 'home' | 'pets' | 'catalog' | 'saved' | 'connection' | 'assistance' | 'intro' | 'roles';
 const sectionNames: Record<ManagerSection, string> = { home: '홈', pets: '내 작업', catalog: '펫 고르기', saved: '내 펫', connection: '연결 설정', assistance: '자동 도움', intro: '소개 자료', roles: '역할과 내 펫' };
@@ -16,8 +17,11 @@ function NavigationIcon({ section }: { section: ManagerSection }) {
   };
   return <svg className="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[section]}</svg>;
 }
-export function AppShell({ settings, bound, disconnected, busy, error, onNavigate, onQuit, children, dialogs }: { settings: ManagerSection; bound: number; disconnected: boolean; busy: boolean; error: string; onNavigate: (section: ManagerSection) => void; onQuit: () => void; children: ReactNode; dialogs: ReactNode }) {
+export function AppShell({ settings, screen = settings, bound, disconnected, busy, error, onNavigate, onQuit, children, dialogs }: { settings: ManagerSection; screen?: string; bound: number; disconnected: boolean; busy: boolean; error: string; onNavigate: (section: ManagerSection) => void; onQuit: () => void; children: ReactNode; dialogs: ReactNode }) {
   const menu = useRef<HTMLDetailsElement>(null);
+  const main = useRef<HTMLElement>(null);
+  // A new screen appears in place under the menu bar, which itself stays still.
+  useEnter(main, screen);
   const navigation = (section: ManagerSection) => <button key={section} className={`nav-item ${settings === section ? 'active' : ''}`} disabled={busy} aria-label={sectionNames[section]} aria-current={settings === section ? 'page' : undefined} onClick={() => { onNavigate(section); if (menu.current) menu.current.open = false; }}><NavigationIcon section={section} /><span className="nav-text">{sectionNames[section]}</span>{section === 'pets' && bound > 0 && <span className="nav-count" aria-label={`연결한 펫 ${bound}마리`}>{bound}</span>}</button>;
   return <div className="app-shell">
     <a className="skip-to-content" href="#main-content">본문으로 건너뛰기</a>
@@ -28,7 +32,7 @@ export function AppShell({ settings, bound, disconnected, busy, error, onNavigat
         <summary>설정</summary><div className="settings-menu">{navigation('connection')}{navigation('assistance')}{navigation('intro')}{navigation('roles')}<span className={`connection-pill ${disconnected ? 'offline' : ''}`}>{!isDesktop ? '미리보기 · 연결 없음' : disconnected ? '앱 연결 확인 필요' : '앱 실행 중'}</span><button className="text-button" disabled={!isDesktop || busy} onClick={onQuit}>AutoPets 종료</button><span className="version">이 PC에 저장돼요 · 0.1</span></div>
       </details>
     </header>
-    <main className="main-content" id="main-content" tabIndex={-1}>
+    <main ref={main} className="main-content" id="main-content" tabIndex={-1}>
       {error && <div className="error" role="alert">{error}</div>}{children}
     </main>{dialogs}
   </div>;
