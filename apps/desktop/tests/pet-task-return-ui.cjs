@@ -104,14 +104,14 @@ exports.runPetTaskReturnChecks = async ({ newPage, mockBridge, fixture, origin, 
 
   await page.evaluate(() => { window.__uiTest.returnWrongTarget = true; });
   await a.getByRole('button', { name: 'Codex 작업 열기', exact: true }).click();
-  await a.getByRole('button', { name: '작업 ID 복사', exact: true }).waitFor();
+  await a.getByRole('button', { name: '작업 번호 복사', exact: true }).waitFor();
   await a.getByText(C, { exact: true }).waitFor();
   assert.equal(await a.getByText(/Codex에 열기를 요청했어요/).count(), 0);
-  await a.getByRole('button', { name: '작업 ID 복사', exact: true }).click();
+  await a.getByRole('button', { name: '작업 번호 복사', exact: true }).click();
   assert.equal(await page.evaluate(() => window.__uiTest.clipboard), C);
   await page.evaluate(() => { window.__uiTest.returnWrongTarget = false; window.__uiTest.returnError = 'fixture OS dispatch denied'; });
   await a.getByRole('button', { name: 'Codex 작업 열기', exact: true }).click();
-  await a.getByRole('button', { name: '작업 ID 복사', exact: true }).waitFor();
+  await a.getByRole('button', { name: '작업 번호 복사', exact: true }).waitFor();
   assert.equal(await a.getByText(/Codex에 열기를 요청했어요/).count(), 0);
   assert.equal(await page.evaluate(() => window.__uiTest.calls.some(call => /submit|send|create.*thread/.test(call.name))), false);
 
@@ -139,8 +139,8 @@ exports.runPetTaskReturnChecks = async ({ newPage, mockBridge, fixture, origin, 
   // A wrong dispatch still offers the ID fallback in the popup.
   await overlay.evaluate(() => { window.__uiTest.returnWrongTarget = true; });
   await overlay.getByRole('button', { name: '결과 보기', exact: true }).click();
-  await overlay.getByRole('alert').getByText('Codex 작업을 열지 못했어요. 작업 ID로 직접 찾아주세요.', { exact: true }).waitFor();
-  await overlay.getByRole('button', { name: '작업 ID 복사', exact: true }).click();
+  await overlay.getByRole('alert').getByText('Codex 작업을 열지 못했어요. 작업 번호로 직접 찾아주세요.', { exact: true }).waitFor();
+  await overlay.getByRole('button', { name: '작업 번호 복사', exact: true }).click();
   assert.equal(await overlay.evaluate(() => window.__uiTest.clipboard), A);
   checks.push('explicit pet return: contextual plan/result labels require current connected/enabled records, new-task action only for confirmed completion, A/B isolation and disconnected fallback, duplicate clicks/stale receipts suppressed, wrong dispatch exposes ID fallback, manager/popup share exact-target navigation (popup: 채팅 열기/계획 보기/결과 보기, ID fallback on a wrong dispatch, no copy helpers); fixture dispatch is not real navigation');
   await page.close(); await overlay.close();

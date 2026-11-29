@@ -22,7 +22,7 @@ exports.runTaskReturnChecks = async ({ newPage, mockBridge, fixture, origin, che
   await page.evaluate(() => { window.__uiTest.returnError = '연결된 앱 없음'; });
   await page.getByRole('button', { name: '앱에서 열기 시도 ↗' }).click();
   await page.getByText('연결된 앱 없음', { exact: false }).waitFor();
-  await page.getByRole('button', { name: '작업 ID 복사', exact: true }).click();
+  await page.getByRole('button', { name: '작업 번호 복사', exact: true }).click();
   assert.equal(await page.evaluate(() => window.__uiTest.clipboard), id);
   await page.evaluate(() => { window.__uiTest.returnError = null; window.__uiTest.returnWrongTarget = true; });
   await page.getByRole('button', { name: '앱에서 열기 시도 ↗' }).click();
