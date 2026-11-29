@@ -300,6 +300,29 @@ pub(crate) fn set_pet_expanded(window: tauri::WebviewWindow, expanded: bool, not
     } else {
         pet_layout(expanded, notice)
     };
+    // On Windows, resize and move in one step: separately the window first grows downward and
+    // then jumps up a frame later, so the pet flickers. The bottom-right corner (the pet) stays put.
+    #[cfg(windows)]
+    {
+        let scale = window.scale_factor().unwrap_or(1.0);
+        let (target_width, target_height) = ((width * scale).round() as u32, (height * scale).round() as u32);
+        let anchored = Position {
+            x: prior.x + old_size.width as i32 - target_width as i32,
+            y: prior.y + old_size.height as i32 - target_height as i32,
+            edge: None,
+        };
+        let position = match current_monitor.as_ref() {
+            Some(monitor) => {
+                let area = monitor.work_area();
+                clamp_to_work_area(anchored, target_width as i32, target_height as i32,
+                    area.position.x, area.position.y, area.size.width, area.size.height)
+            }
+            None => clamp_position(&window, anchored),
+        };
+        if set_bounds_at_once(&window, position.x, position.y, target_width, target_height).is_ok() {
+            return Ok(());
+        }
+    }
     window
         .set_size(tauri::LogicalSize::new(width, height))
         .map_err(|e| e.to_string())?;
@@ -375,6 +398,24 @@ pub(crate) fn clamp_position(window: &tauri::WebviewWindow, position: Position) 
     } else {
         position
     }
+}
+
+/// Moves and resizes a pet window in a single Win32 call (no frame in between).
+#[cfg(windows)]
+fn set_bounds_at_once(window: &tauri::WebviewWindow, x: i32, y: i32, width: u32, height: u32) -> Result<(), String> {
+    use std::ffi::c_void;
+    #[link(name = "user32")]
+    extern "system" {
+        fn SetWindowPos(hwnd: *mut c_void, after: *mut c_void, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
+    }
+    const SWP_NOZORDER: u32 = 0x0004;
+    const SWP_NOACTIVATE: u32 = 0x0010;
+    let hwnd = window.hwnd().map_err(|e| e.to_string())?;
+    // SAFETY: the handle belongs to this live Tauri window; no pointers are retained.
+    let done = unsafe {
+        SetWindowPos(hwnd.0 as *mut c_void, std::ptr::null_mut(), x, y, width as i32, height as i32, SWP_NOZORDER | SWP_NOACTIVATE)
+    };
+    if done == 0 { Err("펫 창 크기를 바꾸지 못했어요.".into()) } else { Ok(()) }
 }
 
 /// Logical size of a pet window: the card, the notice bubble, or the pet alone.
