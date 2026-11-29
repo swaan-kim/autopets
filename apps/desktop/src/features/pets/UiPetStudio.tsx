@@ -97,7 +97,7 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
   const updatePrefs = (patch: Partial<StartPrefs>) => setPrefs(current => { const next = { ...current, ...patch }; writeStartPrefs(next); return next; });
   // One line in place of the start button: each finished step gets a check mark.
   const [progress, setProgress] = useState<{ steps: string[]; done: number } | null>(null);
-  const [pendingChoice, setPendingChoice] = useState<'host' | 'connect' | null>(null);
+  const [pendingChoice, setPendingChoice] = useState<'connect' | null>(null);
   const [connectBlocked, setConnectBlocked] = useState(false);
 
   const [draft, setDraft] = useState<PetRoleTemplate>(() => structuredClone(template) as PetRoleTemplate);
@@ -507,16 +507,11 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
   const start = () => {
     if (working.current) return;
     setConnectBlocked(false); setProgress(null);
-    if (firstTime) { setPendingChoice('host'); return; }
     if (startMode !== 'claude' && startMode !== 'chat' && !prepared && !prefs.codexConnectOk) { setPendingChoice('connect'); return; }
     setPendingChoice(null); void runStart();
   };
-  const chooseHost = (next: StartHost) => {
-    updatePrefs(next === 'codex' ? { host: next, codexConnectOk: true } : { host: next });
-    setPendingChoice(null);
-    void (next === 'claude' ? startInClaude() : startInCodex());
-  };
-  const confirmConnect = () => { updatePrefs({ codexConnectOk: true }); setPendingChoice(null); void runStart(); };
+  // The button already names the place, so the first start asks one thing only: may AutoPets connect Codex.
+  const confirmConnect = () => { updatePrefs({ host: 'codex', codexConnectOk: true }); setPendingChoice(null); void runStart(); };
   const whereChat = startMode === 'chat' && setupChat ? setupChat : startMode === 'apply' && target ? target.target : null;
   const where = whereChat ? `Codex 채팅 ${shortChat(whereChat)}` : startMode === 'claude' ? 'Claude' : 'Codex';
   const progressLine = progress?.steps.map((name, index) => index < progress.done ? `${name} ✓` : index === progress.done && busy ? `${name} …` : name).join(' · ');
@@ -596,14 +591,11 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
             : busy && progress ? <p className="pet-start-progress" role="status">{progressLine}</p>
             : <button className="button primary pet-start-button" data-agent-id="pet-selection.composer.start" disabled={startDisabled} onClick={start}>{startLabel}<span aria-hidden="true">{startMode === 'chat' ? '→' : '↗'}</span></button>}
         </div>
+        {/* A greyed-out button alone does not say what is missing. */}
+        {isDesktop && startMode === 'codex' && !task.trim() && !busy && !pendingChoice && <p className="pet-start-empty" data-agent-id="pet-selection.composer.empty-hint">할 일을 적으면 시작할 수 있어요.{canUseExample && ' 떠오르지 않으면 ‘예시 넣기’를 눌러 보세요.'}</p>}
         {!busy && progress && <p className="pet-start-progress" data-complete={progress.done === progress.steps.length}>{progressLine}</p>}
-        {pendingChoice === 'host' && <div className="pet-start-choice" role="group" aria-label="어디서 시작할까요?">
-          <p><strong>어디서 시작할까요?</strong> 고른 곳을 기억해요. 위의 ‘시작할 곳’에서 언제든 바꿀 수 있어요.</p>
-          <div><button className="button secondary" disabled={busy} onClick={() => chooseHost('codex')}>Codex</button><button className="button secondary" disabled={busy} onClick={() => chooseHost('claude')}>Claude</button></div>
-          <small>Codex를 고르면 AutoPets 스킬과 읽기 전용 펫 설정을 Codex에 연결해요.</small>
-        </div>}
         {pendingChoice === 'connect' && <div className="pet-start-choice" role="alert">
-          <p>Codex와 연결할게요. AutoPets 스킬과 읽기 전용 펫 설정을 Codex에 추가해요.</p>
+          <p>Codex와 연결할게요. AutoPets 스킬과 읽기 전용 펫 설정을 Codex에 추가해요.{firstTime && ' Claude에서 하려면 위의 ‘시작할 곳’에서 바꿔 주세요.'}</p>
           <div><button className="button secondary" disabled={busy} onClick={confirmConnect}>연결하고 시작</button><button className="text-button" disabled={busy} onClick={() => setPendingChoice(null)}>취소</button></div>
         </div>}
         {connectBlocked && <div className="composer-feedback" role="alert"><p>Codex 연결이 아직 준비되지 않았어요. 연결 설정에서 Codex를 확인해 주세요.</p><button className="text-button" onClick={onConnection}>연결 설정 열기</button></div>}
