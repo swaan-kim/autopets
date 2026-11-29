@@ -231,4 +231,4 @@
 .sample-review-again > span { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--sample-line); border-radius: 10px; background: #fff; font-size: 14px; }
 .sample-review-again b { display: grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: #fbeee2; color: #a8541a; font-size: 12px; }
 /* The small card on the list keeps to the headline parts. */
-.role-result-preview :is(.sample-note-rows, .sample-review-again) { display: none; }
+.role-result-preview :is(.sample-note-rows, .sample-summary, .sample-review-again) { display: none; }
