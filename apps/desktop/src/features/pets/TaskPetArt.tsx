@@ -11,7 +11,14 @@ import './visual-cards.css';
 import './result-preview.css';
 
 // Presentation only: a prop describes the role, never a connected or running tool.
-export function TaskPetArt({ entry, motion = 'idle', paused = true, small = false, state, runKey, interactive = true, example = false, motionInput, soft = false }: { entry?: PetCatalogEntry; motion?: PetMotion; paused?: boolean; small?: boolean; state?: CompanionState; runKey?: string; interactive?: boolean; example?: boolean; motionInput?: PetMotionInput; soft?: boolean }) {
+export function TaskPetArt({
+  entry, motion = 'idle', paused = true, small = false, state, runKey,
+  interactive = true, example = false, motionInput, soft = false, showOriginBadge = true,
+}: {
+  entry?: PetCatalogEntry; motion?: PetMotion; paused?: boolean; small?: boolean;
+  state?: CompanionState; runKey?: string; interactive?: boolean; example?: boolean;
+  motionInput?: PetMotionInput; soft?: boolean; showOriginBadge?: boolean;
+}) {
   const id = useId().replace(/:/g, '');
   const role = entry?.id ?? 'ui-webpage';
   const root = useRef<HTMLSpanElement>(null);
@@ -43,7 +50,7 @@ export function TaskPetArt({ entry, motion = 'idle', paused = true, small = fals
       : role === 'presentation' ? <g><path d="M46 56 26 80m22-24 22 24" stroke="#a5b2a0" strokeWidth="5" strokeLinecap="round" /><rect x="10" y="13" width="76" height="51" rx="6" fill={`url(#${id}-body)`} /><rect x="15" y="18" width="66" height="40" rx="3" fill={`url(#${id}-paper)`} /><path d="M23 28h39" stroke="#789482" strokeWidth="4" strokeLinecap="round" /><rect x="23" y="40" width="11" height="10" rx="2" fill="#ccaa68" /><rect x="39" y="35" width="11" height="15" rx="2" fill="#a7bba1" /><rect x="55" y="31" width="11" height="19" rx="2" fill="#618a75" /></g>
       : <g><rect x="15" y="13" width="68" height="48" rx="6" fill={`url(#${id}-body)`} /><rect x="20" y="18" width="58" height="37" rx="3" fill="#e8efe0" /><rect x="27" y="25" width="26" height="5" rx="2" fill="#799b87" /><rect x="27" y="35" width="22" height="12" rx="3" fill="#b1c6ae" /><rect x="55" y="25" width="16" height="22" rx="3" fill="#d3b47b" /><path d="M15 61h68l10 11q0 5-8 5H13q-8 0-8-5z" fill="#b5c2b2" /><path d="M39 63h20l4 5H35z" fill="#839a87" /></g>}
     </svg>
-    {entry && <span className="pet-origin-badge" title={skillSourceFor(entry).source ? 'GitHub에 공개된 스킬 기반' : 'AutoPets 자체 제작'}><SourceLogo external={!!skillSourceFor(entry).source} /></span>}
+    {entry && showOriginBadge && <span className="pet-origin-badge" title={skillSourceFor(entry).source ? 'GitHub에 공개된 스킬 기반' : 'AutoPets 자체 제작'}><SourceLogo external={!!skillSourceFor(entry).source} /></span>}
   </span>;
 }
 function ResultArtwork({ entry, page, compact = false }: { entry: PetCatalogEntry; page: number; compact?: boolean }) {
