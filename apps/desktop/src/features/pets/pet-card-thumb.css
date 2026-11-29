@@ -32,3 +32,12 @@
 .role-result-preview .web-example { overflow: hidden; }
 .role-result-preview .web-frame { display: flex; flex-direction: column; height: 100%; }
 .role-result-preview .web-frame img { flex: 1; min-height: 0; aspect-ratio: auto; }
+
+/* Three cards across make each example narrower: tighten what does not fit so nothing is cut. */
+@container (max-width: 380px) {
+  .role-result-preview .sample-output { --sample-gap: 8px; --sample-padding: 12px; --sample-travel-height: 112px; }
+  .role-result-preview .sample-heading { gap: 2px; }
+  .role-result-preview .sample-definition { font-size: 14px; line-height: 1.4; }
+  .role-result-preview .sample-study-pair > span { flex-direction: row; align-items: center; gap: 8px; padding: 8px 10px; }
+  .role-result-preview .sample-review-score > span { padding: 6px 10px; }
+}

@@ -21,8 +21,7 @@ const chooseRole = async (page, name) => {
     await openCatalog(page);
     const all = page.getByRole('button', { name: '펫 둘러보기', exact: true });
     await all.click();
-    await page.getByRole('button', { name: '전체', exact: true }).waitFor();
-    if (!await card.isVisible()) await page.getByRole('button', { name: '전체', exact: true }).click();
+    await card.waitFor();
   }
   await card.click();
   await page.locator('.pet-start').getByRole('heading', { name, exact: true }).waitFor();

@@ -19,7 +19,6 @@ const groupFor = (link: PetLink, disconnected: boolean) => {
   return 'ready';
 };
 const groups = [['attention', '확인이 필요해요'], ['working', '함께하고 있어요'], ['complete', '최근 결과'], ['ready', '준비된 펫']] as const;
-const categoryNames = { all: '전체', daily: '일상', work: '업무' } as const;
 const upcomingFeatures = [
   { name: '새로운 펫', silhouette: 'M93 110C70 107 55 89 64 69c7-16 30-18 46-3 13-11 29-16 49-16 22 0 39 6 53 19 16-15 37-15 46 0 11 20-5 44-30 49 3 13-1 25-10 34 5 11 11 20 25 21 13 1 17-13 27-9 14 5 1 28-14 34-15 6-32 3-47-5-12 10-29 12-47 8-15 5-36 3-49-4-18 2-32-5-32-18 0-12 10-27 24-36-9-8-14-21-12-33Z' },
 ];
@@ -39,7 +38,7 @@ function UpcomingPetFeatures() {
   </section>;
 }
 
-export function PetWorkspace({ view, navigationRevision = 0, active, category, onCategory, links, disconnected, legacy, pets, favorites, onFavorite, onSelect, onSaved, onNewTask, onBrowse, error, jobs = [] }: {
+export function PetWorkspace({ view, navigationRevision = 0, active, links, disconnected, legacy, pets, favorites, onFavorite, onSelect, onSaved, onNewTask, onBrowse, error, jobs = [] }: {
   view: PetWorkspaceView; active: boolean; category: 'all' | 'daily' | 'work'; onCategory: (value: 'all' | 'daily' | 'work') => void;
   links: PetLink[]; disconnected: boolean; legacy?: ReactNode; pets: SavedPet[]; favorites: string[];
   onFavorite: (id: string) => void; onSelect: (entry: PetCatalogEntry, request?: string) => void; onSaved: (pet: SavedPet) => void; onNewTask: (link: PetLink) => void; onBrowse: () => void; error: string;
@@ -89,13 +88,8 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
           <section className="workspace-saved"><h2>저장한 구성</h2>{pets.length ? shelf(pets.map(pet => ({ id: `saved:${pet.id}`, pet, entry: undefined })), 'saved') : <p className="workspace-note">저장한 펫이 여기에 보여요.</p>}</section>
         </> : <>
           <section className="workspace-library" aria-label="할 일 고르기">
-            <div className="workspace-library-heading">
-              <div className="pet-category-tabs" data-agent-id="pet-selection.categories" role="group" aria-label="할 일 분류">
-                {(['all', 'daily', 'work'] as const).map(id => <button key={id} aria-pressed={category === id} onClick={() => onCategory(id)}>{categoryNames[id]}</button>)}
-              </div>
-            </div>
             <div className="workspace-role-grid">
-              {listedPetCatalog.filter(entry => category === 'all' || entry.category === category).map(entry => (
+              {listedPetCatalog.map(entry => (
                 <article className="workspace-role-card" key={entry.id} data-role={entry.id} data-agent-id={`pet-selection.role.${entry.id}`}>
                   <FavoriteButton selected={favorites.includes(`template:${entry.id}`)} label={`${entry.name} 즐겨찾기`} onClick={() => onFavorite(`template:${entry.id}`)} />
                   <button className="workspace-role-select" data-agent-id={`pet-selection.role.${entry.id}.choose`} aria-label={`${entry.name} 펫 선택`} onClick={() => choose(entry)}>
@@ -114,7 +108,7 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
               ))}
             </div>
           </section>
-          {category === 'all' && <UpcomingPetFeatures />}
+          <UpcomingPetFeatures />
           <section className="workspace-resources" aria-label="더 둘러보기">
             <details className="pet-disclosure" open={ideasOpen} onToggle={event => setIdeasOpen(event.currentTarget.open)}>
               <summary>이미지·영상 아이디어</summary>

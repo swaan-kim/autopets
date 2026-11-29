@@ -12,9 +12,7 @@ exports.runPetDiscoveryChecks = async ({newPage,mockBridge,fixture,origin,screen
  assert.deepEqual(await upcoming.locator('li strong').allTextContents(), ['새로운 펫']);
  assert.equal(await upcoming.getByText('준비 중', { exact: true }).count(), 1);
  assert.equal(await upcoming.locator('button, a, [tabindex]').count(), 0);
- await page.getByRole('button', { name: '일상', exact: true }).click();
- assert.equal(await upcoming.count(), 0);
- await page.getByRole('button', { name: '전체', exact: true }).click();
+ assert.equal(await page.getByRole('group', { name: '할 일 분류' }).count(), 0, 'six pets need no category filter');
  const tools = page.getByRole('region', { name: '함께 쓰는 도구', exact: true });
  const skillsTab = page.getByRole('button', { name: '스킬·도구', exact: true });
  await skillsTab.press('Enter');

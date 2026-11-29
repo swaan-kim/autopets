@@ -19,7 +19,7 @@
 .workspace-welcome h1 { margin: 10px 0; }
 .workspace-welcome p { color: #747474; font-size: 13px; line-height: 1.65; margin: 0; }
 .workspace-welcome > .task-pet-art { --pet-size: 182px; background: radial-gradient(ellipse at center, #ededed 0%, #f0f0f038 56%, transparent 72%); }
-.workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 28px 8px; }
+.workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 8px 2px; }
 .workspace-heading h1 { margin: 8px 0; }
 .workspace-heading p { color: #747474; margin: 8px 0 0; font-size: 14px; }
 .workspace-heading .button { flex-shrink: 0; }
