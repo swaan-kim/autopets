@@ -214,7 +214,7 @@
 .example-result-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .example-done { padding: 4px 10px; border-radius: 999px; background: #e6f2ea; color: #24553f; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .example-flow .result-thumbnail { border-radius: 12px; }
-@media (max-width: 860px) {
+@media (max-width: 1320px) {
   .example-flow { grid-template-columns: 1fr; }
   .example-arrow { justify-self: center; rotate: 90deg; }
 }
