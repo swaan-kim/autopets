@@ -1,32 +1,32 @@
 import type { ReactNode } from 'react';
 
-export const resultSections: Record<string, { format: string; views?: string[]; takeaway: string }> = {
+export const resultSections: Record<string, { format: string; views?: string[]; takeaway: string; done?: string; ask?: string }> = {
   'daily-plan': {
-    format: '시간표 · 여유 시간', views: ['하루 계획', '시간 배분'],
+    format: '시간표 · 여유 시간', done: '시간표 1장', ask: '보고서 초안, 장보기, 산책. 3시간 안에 할 수 있게 하루 계획 짜줘.', views: ['하루 계획', '시간 배분'],
     takeaway: '보고서 초안부터 시작하고, 할 일 사이에 여유 35분을 나눠 뒀어요.',
   },
   'travel-plan': {
-    format: '여행 동선', views: ['첫째 날', '둘째 날'],
+    format: '여행 동선', done: '1박 2일 일정', ask: '부산 1박 2일 여행 일정 짜줘. 대중교통으로 다닐 거야.', views: ['첫째 날', '둘째 날'],
     takeaway: '첫날은 바다와 전시를 보고, 다음 날은 전포를 들렀다가 부산역으로 돌아와요.',
   },
   'study-helper': {
-    format: '개념 노트 · 복습', views: ['개념 정리', '복습 문제'],
+    format: '개념 노트 · 복습', done: '노트와 확인 문제 3개', ask: '기회비용을 쉽게 설명하고 확인 문제 3개 내줘.', views: ['개념 정리', '복습 문제'],
     takeaway: '일상에서 마주치는 선택으로 개념을 이해하고, 문제를 푼 뒤 해설을 확인해요.',
   },
   'review-helper': {
-    format: '문제 묶음 · 복습 일정', views: ['다음 복습', '저장한 묶음'],
+    format: '문제 묶음 · 복습 일정', done: '문제 10개 저장', ask: '방금 공부한 내용으로 문제 10개 내줘.', views: ['다음 복습', '저장한 묶음'],
     takeaway: '문제를 풀었던 채팅에서 다시 열고, 복습할 때가 된 문제부터 풀어요.',
   },
   'ui-webpage': {
-    format: '서비스 소개 · 반응형 웹페이지',
+    format: '서비스 소개 · 반응형 웹페이지', done: 'PC·휴대폰 화면', ask: '동아리 모임 관리 서비스 Planit의 소개 페이지 만들어줘.',
     takeaway: '첫 화면에 한 줄 소개와 시작 버튼을 두고, 휴대폰에서는 메뉴를 접어 한 줄로 보여 줘요.',
   },
   'marketing-copy': {
-    format: '딸기라테 홍보 문구',
+    format: '딸기라테 홍보 문구 · 포스터, SNS, 메뉴판', done: '문구 3종', ask: '봄 신메뉴 딸기라테를 포스터, SNS, 메뉴판에 쓸 문구로 써줘.',
     takeaway: '같은 딸기라테를 매장 포스터, SNS 게시물, 메뉴 보드에 맞춰 소개했어요.',
   },
   presentation: {
-    format: '팀 중간보고 · HTML 슬라이드 4장',
+    format: '팀 중간보고 · HTML 슬라이드 4장', done: '슬라이드 4장', ask: '팀 프로젝트 중간보고를 슬라이드 4장으로 만들어줘.',
     takeaway: '목표부터 시안 진행 상황, 남은 과제와 다음 일정까지 네 장으로 구성했어요.',
   },
 };
@@ -158,7 +158,11 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
             <span><small>놓친 것</small><strong>영화 보기</strong></span>
           </span>
         </span>
-        <span className="sample-note">이 경우에 놓친 가치는 영화에서 얻었을 즐거움이에요.</span>
+        <span className="sample-note-rows">
+          <span><b>왜 중요해요?</b><span>돈만이 아니라 시간과 즐거움도 비용으로 볼 수 있어요.</span></span>
+          <span><b>헷갈리는 점</b><span>포기한 것 전부가 아니라, 그중 가장 좋은 하나만 세요.</span></span>
+        </span>
+        <span className="sample-summary"><b>한 줄 요약</b>책을 골랐다면, 놓친 영화의 즐거움이 기회비용이에요.</span>
       </Sample>;
     case 'review-helper':
       if (detail) return <Sample {...mode} title="문제 묶음 3개" meta="오늘 복습 2문제">
@@ -178,6 +182,11 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
         <span className="sample-review-score">
           <span><strong>8</strong>맞힌 문제</span>
           <span data-again=""><strong>2</strong>다시 볼 문제</span>
+        </span>
+        <span className="sample-review-again">
+          <small>내일 다시 물어볼 문제</small>
+          <span><b>4</b>기회비용에는 시간도 들어가나요?</span>
+          <span><b>7</b>매몰비용과는 무엇이 다른가요?</span>
         </span>
       </Sample>;
     default:

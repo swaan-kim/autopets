@@ -2,10 +2,11 @@ import { useState } from 'react';
 import './skill-result-examples.css';
 
 const editions = [
-  { label: '매장 포스터', title: '딸기를 듬뿍 담은 봄 라테', text: '으깬 딸기 위에 차가운 우유를 부었어요. 봄 신메뉴 딸기라테를 매장에서 만나보세요.', action: '메뉴 보기' },
-  { label: 'SNS 게시물', title: '오늘은 딸기로 물든 오후', text: '우유에 딸기가 천천히 번져요. 한 모금 마시기 전, 가볍게 저어 보세요.', action: '매장 위치 보기' },
+  { label: '매장 포스터', title: '딸기를 듬뿍 담은 봄 라테', text: '으깬 생딸기 위에 차가운 우유를 부었어요. 봄 신메뉴 딸기라테를 매장에서 만나보세요.', action: '메뉴 보기' },
+  { label: 'SNS 게시물', title: '오늘은 딸기로 물든 오후', text: '우유에 딸기가 천천히 번져요. 한 모금 마시기 전에 가볍게 저어 보세요.', action: '매장 위치 보기' },
   { label: '메뉴 보드', title: '생딸기 라테', text: '딸기 과육과 우유를 담은 차가운 봄 음료예요. 한 잔에 5,500원이에요.', action: '음료 고르기' },
 ];
+const menuRows: [string, string, boolean][] = [['생딸기 라테', '5,500', true], ['아메리카노', '4,000', false], ['바닐라 라테', '5,000', false]];
 const reportSections = ['목표', '진행 현황', '남은 과제', '다음 일정'];
 
 export const skillExamplePages: Partial<Record<string, string[]>> = {
@@ -13,21 +14,34 @@ export const skillExamplePages: Partial<Record<string, string[]>> = {
   'ui-webpage': ['PC', '휴대폰'],
   presentation: reportSections,
 };
-export const firstExamplePage = (role: string) => role === 'presentation' ? 1 : 0;
+export const firstExamplePage = (_role: string) => 0;
 
 function CafeExample({ page, compact }: { page: number; compact: boolean }) {
   const [photoFailed, setPhotoFailed] = useState(false);
   const edition = editions[page] ?? editions[0];
+  const photo = !photoFailed && <img src="/assets/design-example-v1/strawberry-latte.webp" alt="딸기 과육과 우유가 층을 이룬 딸기라테" onError={() => setPhotoFailed(true)} />;
   return <span className="cafe-example" data-edition={page}>
-    <span className="cafe-print">
+    {page === 1 ? <span className="cafe-post">
+      <span className="cafe-post-head"><i aria-hidden="true">여울</i><span><b>yeoul.coffee</b><small>여울 커피</small></span></span>
+      <span className="cafe-post-photo">{photo}</span>
+      <span className="cafe-post-actions" aria-hidden="true"><i /><i /><i /></span>
+      <span className="cafe-post-text"><b>yeoul.coffee</b> {edition.title}. {edition.text}</span>
+      <span className="cafe-post-tags">#딸기라테 #봄신메뉴 #여울커피</span>
+    </span> : page === 2 ? <span className="cafe-board">
+      <span className="cafe-board-head"><b>여울 커피</b><span>봄 메뉴</span></span>
+      {menuRows.map(([name, price, fresh]) => <span className="cafe-board-row" key={name} data-new={fresh || undefined}><b>{name}{fresh && <em>새 메뉴</em>}</b><span>{price}</span></span>)}
+      <span className="cafe-board-note">딸기 과육과 우유를 담은 차가운 봄 음료예요.</span>
+    </span> : <span className="cafe-print">
       <span className="cafe-print-type">
         <span className="cafe-brand">여울 커피</span>
         <strong>{edition.title}</strong>
-        <span className="cafe-foot">{page === 2 ? '아이스 · 5,500원' : '봄 신메뉴 · 딸기라테'}</span>
+        <span className="cafe-foot">봄 신메뉴 · 딸기라테</span>
       </span>
-      {!photoFailed && <img src="/assets/design-example-v1/strawberry-latte.webp" alt="딸기 과육과 우유가 층을 이룬 딸기라테" onError={() => setPhotoFailed(true)} />}
-    </span>
+      {photo}
+      <span className="cafe-price" aria-hidden="true"><b>5,500</b>원</span>
+    </span>}
     {!compact && <span className="cafe-copy">
+      <span><b>제목</b><span>{edition.title}</span></span>
       <span><b>소개글</b><span>{edition.text}</span></span>
       <span><b>버튼 문구</b><span>{edition.action}</span></span>
     </span>}
@@ -85,11 +99,12 @@ function ReportSlide({ page }: { page: number }) {
   const rows = page === 1 ? statusRows : page === 2 ? remainingRows : scheduleRows;
   const done = statusRows.filter(([, value]) => value === '완료').length;
   // Each slide carries one picture of its point, so the middle of the slide is never empty.
-  return <span className="report-slide" data-slide={page}>
+  return <span className="report-deck"><span className="report-slide" data-slide={page}>
     <span className="report-mast"><b>팀 프로젝트 중간보고</b><span>{String(page + 1).padStart(2, '0')} / 04</span></span>
     <strong className="report-title">{slideTitles[page]}</strong>
     {page === 0 ? <>
       <span className="report-goal">메인·목록·상세 화면의 첫 시안을 팀에 공유해요.</span>
+      <span className="report-byline">디자인 2팀 · 6월 중간보고</span>
       <span className="report-screens" aria-hidden="true">{screens.map(name => <span key={name}><span className="report-wireframe"><i /><i /><i /></span>{name}</span>)}</span>
     </> : <>
       {page === 1 && <span className="report-meter"><b>{done} / {statusRows.length} 완료</b><span aria-hidden="true"><i style={{ width: `${done / statusRows.length * 100}%` }} /></span></span>}
@@ -98,7 +113,7 @@ function ReportSlide({ page }: { page: number }) {
         <b>{label}</b><span>{value}</span>{extra && <small>{extra}</small>}
       </span>)}</span>
     </>}
-  </span>;
+  </span></span>;
 }
 
 export function SkillResultExample({ role, page, compact }: { role: string; page: number; compact: boolean }) {

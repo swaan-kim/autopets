@@ -102,7 +102,8 @@ exports.runVisualSimplicityChecks = async ({ newPage, mockBridge, fixture, origi
   await fallback.goto(origin); await openCatalog(fallback);
   await chooseRole(fallback, '홍보글 쓰기');
   const poster = fallback.locator('.pet-start .result-preview');
-  await poster.getByText('딸기를 듬뿍 담은 봄 라테', { exact: true }).waitFor();
+  await poster.locator('.cafe-print').getByText('딸기를 듬뿍 담은 봄 라테', { exact: true }).waitFor();
+  await poster.locator('.cafe-copy').getByText('딸기를 듬뿍 담은 봄 라테', { exact: true }).waitFor();
   await fallback.waitForFunction(() => !document.querySelector('.pet-start .cafe-print img'));
   await poster.getByRole('button', { name: 'SNS 게시물', exact: true }).click();
   await poster.getByText('매장 위치 보기', { exact: true }).waitFor();
@@ -112,9 +113,12 @@ exports.runVisualSimplicityChecks = async ({ newPage, mockBridge, fixture, origi
   await leaveComposer(fallback.locator('.pet-start'));
   await chooseRole(fallback, '발표자료 만들기');
   const deck = fallback.locator('.pet-start .result-preview');
-  const progressTab = deck.getByRole('button', { name: '진행 현황', exact: true });
-  assert.equal(await progressTab.getAttribute('aria-pressed'), 'true');
-  await progressTab.press('Home');
+  // The deck opens on its cover; the other slides are one key away.
+  const coverTab = deck.getByRole('button', { name: '목표', exact: true });
+  assert.equal(await coverTab.getAttribute('aria-pressed'), 'true');
+  await coverTab.press('ArrowRight');
+  await deck.locator('[data-slide="1"]').waitFor();
+  await deck.getByRole('button', { name: '진행 현황', exact: true }).press('Home');
   await deck.locator('[data-slide="0"]').waitFor();
   await deck.getByRole('button', { name: '목표', exact: true }).press('End');
   await deck.locator('[data-slide="3"]').waitFor();

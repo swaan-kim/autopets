@@ -95,7 +95,15 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
       {viewPicker || <span className="result-preview-caption">결과 미리보기</span>}
       <button type="button" ref={trigger} className="result-live-open" onClick={() => setOpen(true)}>크게 보기 ↗</button>
     </div>
-    <ResultArtwork entry={entry} page={page} />
+    {/* The request that was typed, and what came out of it. The request is the pet's own example text. */}
+    <div className="example-flow" data-agent-id="pet-selection.detail.example-flow">
+      <div className="example-ask"><small>이렇게 말하면</small><p>{sections?.ask ?? entry.example}</p></div>
+      <span className="example-arrow" aria-hidden="true">→</span>
+      <div className="example-result">
+        <div className="example-result-head"><small>이렇게 만들어져요</small>{sections?.done && <span className="example-done">✓ {sections.done} 완성</span>}</div>
+        <ResultArtwork entry={entry} page={page} />
+      </div>
+    </div>
     <figcaption><span>{format}</span><small>디자인 예시</small></figcaption>
     {open && <dialog ref={dialog} className="result-example-dialog"
       aria-label={`${entry.name} 디자인 예시`}

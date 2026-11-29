@@ -203,3 +203,32 @@
   .sample-batch-bar { display: none; }
   .sample-choice ol { grid-template-columns: 1fr; }
 }
+
+/* Detail view: the request that was typed, an arrow, and the finished result with its "done" mark. */
+.example-flow { display: grid; grid-template-columns: minmax(0, .44fr) auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 16px; border: 1px solid #e8ebed; border-radius: 20px; background: #f6f7f8; container-type: inline-size; }
+.example-ask { padding: 14px 16px; border: 1px solid #e3e6e8; border-radius: 14px; background: #fff; }
+.example-flow small { color: #6c757b; font-size: 12px; font-weight: 700; }
+.example-ask p { margin: 6px 0 0; color: #2f373c; font-size: 14px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.example-arrow { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #dfe3e6; border-radius: 50%; background: #fff; color: #3f4a52; font-size: 16px; }
+.example-result { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 1px solid #e3e6e8; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #20272c0a; }
+.example-result-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.example-done { padding: 4px 10px; border-radius: 999px; background: #e6f2ea; color: #24553f; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.example-flow .result-thumbnail { border-radius: 12px; }
+@media (max-width: 860px) {
+  .example-flow { grid-template-columns: 1fr; }
+  .example-arrow { justify-self: center; rotate: 90deg; }
+}
+
+/* Study note: question beside answer, and a one-line summary at the foot. */
+.sample-note-rows { display: grid; border-top: 1px solid var(--sample-line); }
+.sample-note-rows > span { display: grid; grid-template-columns: minmax(84px, .32fr) minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--sample-line); font-size: 14px; line-height: 1.55; }
+.sample-note-rows b { color: var(--sample-accent); font-weight: 700; }
+.sample-summary { display: grid; gap: 2px; padding: 12px 14px; border-radius: 11px; background: #fff; font-size: 14px; line-height: 1.55; }
+.sample-summary b { color: var(--sample-accent); font-size: 12px; }
+/* Review: the questions that come back tomorrow. */
+.sample-review-again { display: grid; gap: 6px; }
+.sample-review-again small { color: #52605e; font-size: 12px; font-weight: 700; }
+.sample-review-again > span { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--sample-line); border-radius: 10px; background: #fff; font-size: 14px; }
+.sample-review-again b { display: grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: #fbeee2; color: #a8541a; font-size: 12px; }
+/* The small card on the list keeps to the headline parts. */
+.role-result-preview :is(.sample-note-rows, .sample-review-again) { display: none; }

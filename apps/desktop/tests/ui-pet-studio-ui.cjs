@@ -68,7 +68,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     await exampleToggle.press('Enter');
     const gallery = preview.getByRole('group', { name: '미리보기 화면', exact: true });
     assert.equal(await gallery.getByRole('button').count(), ({ 'marketing-copy': 3, presentation: 4 }[entry.id] ?? 2));
-    const initialPage = entry.id === 'presentation' ? 1 : 0;
+    const initialPage = 0;
     const full = gallery.getByRole('button').nth(initialPage);
     const section = gallery.getByRole('button').nth(initialPage + 1);
     await section.focus();

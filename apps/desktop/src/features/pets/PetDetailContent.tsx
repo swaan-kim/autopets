@@ -5,7 +5,7 @@ import { resultSections } from './ResultSamples';
 export function PetDetailExample({ entry, onUseExample, busy }: { entry: PetCatalogEntry; onUseExample?: () => void; busy: boolean }) {
   const example = resultSections[entry.id];
   return <details className="pet-disclosure pet-detail-example" data-agent-id="pet-selection.detail.example" data-evidence="design-example">
-    <summary>예시 요청 보기</summary>
+    <summary>요청 전체 보기</summary>
     <div className="pet-detail-example-body">
       <p className="pet-detail-example-request">{entry.example}</p>
       <p className="pet-detail-example-result">{example?.takeaway ?? entry.after}</p>

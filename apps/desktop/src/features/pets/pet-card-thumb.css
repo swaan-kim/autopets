@@ -27,6 +27,7 @@
 .role-result-preview .result-thumbnail { display: grid; aspect-ratio: 16 / 10; --sample-card-height: 0px; }
 .role-result-preview .result-thumbnail > * { min-width: 0; min-height: 0; height: 100%; }
 .role-result-preview .report-slide { aspect-ratio: auto; }
+.role-result-preview .report-deck { height: 100%; }
 .role-result-preview .cafe-print { height: 100%; min-height: 0; }
 .role-result-preview .cafe-print img { max-height: none; }
 .role-result-preview .web-example { overflow: hidden; }
