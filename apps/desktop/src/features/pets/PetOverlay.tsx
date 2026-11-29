@@ -53,10 +53,6 @@ export function PetOverlay({ snapshot, index, error, assistance, workflow }: { s
   const [notice, setNotice] = useState('');
   const overlay = useRef<HTMLDivElement>(null);
   const resizeQueue = useRef<Promise<unknown>>(Promise.resolve());
-  // The card stays invisible until the native window has grown, so it never shows squeezed into
-  // the small pet window for a frame; then it fades in. The newest resize wins.
-  const [cardSized, setCardSized] = useState(!isDesktop);
-  const resizeTurn = useRef(0);
   const returning = useRef(false);
   const action = useAction();
   const roles = useRoles();
@@ -213,12 +209,7 @@ export function PetOverlay({ snapshot, index, error, assistance, workflow }: { s
   const jobState: CompanionState = !latest ? 'idle' : latest.state === 'working' ? 'working' : latest.state === 'asking' ? 'waiting' : latest.state === 'failed' ? 'error' : 'complete';
   useEffect(() => { setExpanded(false); setNotice(''); }, [session?.id]);
   useEffect(() => {
-    if (!isDesktop) return;
-    const turn = ++resizeTurn.current;
-    if (expanded) setCardSized(false);
-    const shown = () => { if (turn === resizeTurn.current) requestAnimationFrame(() => setCardSized(true)); };
-    resizeQueue.current = resizeQueue.current.catch(() => undefined).then(() => command('set_pet_expanded', { expanded, notice: noticeOpen || reviewOpen }))
-      .then(shown, cause => { shown(); setWindowError(String(cause)); });
+    if (isDesktop) resizeQueue.current = resizeQueue.current.catch(() => undefined).then(() => command('set_pet_expanded', { expanded, notice: noticeOpen || reviewOpen })).catch(cause => setWindowError(String(cause)));
   }, [expanded, noticeOpen, reviewOpen]);
   useEffect(() => {
     if (!expanded) return;
@@ -264,7 +255,7 @@ export function PetOverlay({ snapshot, index, error, assistance, workflow }: { s
       ? <ReviewDropMenu link={explicit} lost={reviewLost} onFilled={reviewFilled} onClose={() => setDropMenu(false)}
         onReconnect={() => { void command('open_pet_task', { target: explicit.target, expectedRevision: explicit.revision }).catch(() => setExpanded(true)); }} />
       : <ReviewDueBubble link={explicit} due={review.due} lost={reviewLost} onFilled={reviewFilled} onClose={() => setDueBubble(false)} />);
-    return <div ref={overlay} className={`pet-overlay ${expanded ? 'expanded' : ''}${expanded && !cardSized ? ' card-sizing' : ''}${noticeOpen || reviewOpen ? ' codex-notice' : ''}${dock.overlayClass}`}>
+    return <div ref={overlay} className={`pet-overlay ${expanded ? 'expanded' : ''}${noticeOpen || reviewOpen ? ' codex-notice' : ''}${dock.overlayClass}`}>
       {noticeBubble}
       {reviewPanel}
       {expanded && <div className="quick-card-stack">{noticeCard}{offered && <PetRecommendationCard item={offered} compact />}<PetJobList jobs={jobs} compact /><PetPopup link={explicit} disconnected={disconnected} onHide={tuckAway} review={review} onReviewFilled={reviewFilled} /></div>}
@@ -293,7 +284,7 @@ export function PetOverlay({ snapshot, index, error, assistance, workflow }: { s
       ? <PetAppearance template={appearance}><Pet index={index} paused /></PetAppearance>
       : <CompanionPet state="idle" paused />);
   }
-  return <div ref={overlay} className={`pet-overlay ${expanded ? 'expanded' : ''}${expanded && !cardSized ? ' card-sizing' : ''}${noticeOpen ? ' codex-notice' : ''}${dock.overlayClass}`}>
+  return <div ref={overlay} className={`pet-overlay ${expanded ? 'expanded' : ''}${noticeOpen ? ' codex-notice' : ''}${dock.overlayClass}`}>
     {noticeBubble}
     {expanded && <div className="quick-card-stack">{noticeCard}{!session && index === 0 && <PetStartCard setup={snapshot.setup} disabled={!isDesktop || disconnected} />}{waitingRecommendation && <PetRecommendationCard item={waitingRecommendation} compact linked={false} />}<PetJobList jobs={jobs} compact /><PetQuickCard aiName={session ? 'Codex' : undefined} title={session?.label || (jobLabel ? PET_NAMES[index] : '작업 연결 전')} help={!session && jobLabel ? jobLabel : help} showStep={Boolean(session) || !jobLabel}
       goal={helpTask?.context.goal} constraints={helpTask?.context.constraints}

@@ -260,8 +260,7 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding: 17px 0 0;
 .context-change-list dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .context-before { color: #8b8b8b; }
 .context-after { color: #5b5b5b; }
-.quick-card-stack { width: 320px; max-width: 100%; flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; border-radius: 14px; transition: opacity 140ms ease-out; }
-.pet-overlay.card-sizing .quick-card-stack { opacity: 0; transition: none; }
+.quick-card-stack { width: 320px; max-width: 100%; flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; border-radius: 14px; }
 @media (max-height: 380px) {
   .pet-overlay.expanded .floating-pet { min-height: 0; }
   .pet-overlay.expanded .pet-hit { height: 92px; }
