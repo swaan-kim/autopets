@@ -14,8 +14,8 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     // The same authored example is shown on the card, in the detail screen and enlarged (#82).
     const card = page.getByRole('button', { name: `${entry.name} 펫 선택`, exact: true });
     const artwork = node => {
-      const portfolio = node.querySelector('.portfolio-example');
-      if (portfolio) return portfolio.dataset.device + portfolio.textContent;
+      const web = node.querySelector('.web-example');
+      if (web) return web.dataset.device + (web.querySelector('img')?.getAttribute('src') ?? '');
       return node.querySelector('.cafe-print, .report-slide, .result-sample-art, .sample-travel-cover')?.textContent
         ?? node.querySelector('[data-sample-kind]')?.textContent;
     };
@@ -74,8 +74,9 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     const sectionArtwork = await preview.evaluate(artwork);
     assert.notEqual(sectionArtwork, cardArtwork, 'the second view shows a different part of the example');
     if (entry.id === 'ui-webpage') {
-      assert.equal(await preview.locator('.portfolio-example').getAttribute('data-device'), 'mobile');
-      assert.deepEqual(await preview.locator('.portfolio-projects > span > b').allTextContents(), ['물결 전시', '잔향 EP']);
+      assert.equal(await preview.locator('.web-example').getAttribute('data-device'), 'mobile');
+      assert.ok((await preview.locator('.web-example img').getAttribute('src')).endsWith('/mobile.webp'), 'the phone page shows the phone render of the same page');
+      assert.equal(await preview.locator('.web-example img').evaluate(image => image.complete && image.naturalWidth > 0), true, 'the page render loads');
     }
     if (entry.id === 'study-helper') {
       // The first question is shown worked out, the way the pet asks it: four choices, one marked.

@@ -34,15 +34,15 @@ function CafeExample({ page, compact }: { page: number; compact: boolean }) {
   </span>;
 }
 
-function PortfolioExample({ mobile }: { mobile: boolean }) {
-  return <span className="portfolio-example" data-device={mobile ? 'mobile' : 'desktop'}>
-    <span className="portfolio-sheet">
-      <span className="portfolio-mast"><b>서우 스튜디오</b><span>작업 · 소개</span></span>
-      <span className="portfolio-intro"><strong>이서우의 작업실</strong><span>그래픽 디자이너 · 포스터와 음반 디자인</span></span>
-      <span className="portfolio-projects">
-        <span><span className="portfolio-piece portfolio-tide" aria-hidden="true"><i /><b>물결</b></span><b>물결 전시</b><small>전시 포스터</small></span>
-        <span><span className="portfolio-piece portfolio-record" aria-hidden="true"><i /><b>잔향</b></span><b>잔향 EP</b><small>음반 패키지</small></span>
-      </span>
+// A real page, not a drawing: these are renders of the local open-campus page in
+// public/assets/design-example-v1 (index.html), the kind of page this pet's skill is for.
+function WebExample({ mobile }: { mobile: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return <span className="web-example" data-device={mobile ? 'mobile' : 'desktop'}>
+    <span className="web-frame">
+      {!mobile && <span className="web-bar" aria-hidden="true"><i /><i /><i /><span>moru.example/open-campus</span></span>}
+      {failed ? <span className="web-fallback"><b>모루 오픈캠퍼스</b>5월 22일 토요일 · 방문 안내</span>
+        : <img src={`/assets/design-example-v1/${mobile ? 'mobile' : 'desktop'}.webp`} alt={`모루대학교 디자인학과 오픈캠퍼스 소개 페이지를 ${mobile ? '휴대폰' : 'PC'}에서 본 모습`} onError={() => setFailed(true)} />}
     </span>
   </span>;
 }
@@ -82,7 +82,7 @@ function ReportSlide({ page }: { page: number }) {
 export function SkillResultExample({ role, page, compact }: { role: string; page: number; compact: boolean }) {
   return <span className="result-thumbnail skill-result-example" data-sample-kind={role}>
     {role === 'marketing-copy' && <CafeExample page={page} compact={compact} />}
-    {role === 'ui-webpage' && <PortfolioExample mobile={page === 1} />}
+    {role === 'ui-webpage' && <WebExample mobile={page === 1} />}
     {role === 'presentation' && <ReportSlide page={page} />}
   </span>;
 }

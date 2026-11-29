@@ -18,8 +18,8 @@ export const resultSections: Record<string, { format: string; views?: string[]; 
     takeaway: '문제를 풀었던 채팅에서 다시 열고, 복습할 때가 된 문제부터 풀어요.',
   },
   'ui-webpage': {
-    format: '포트폴리오 · 반응형 웹페이지',
-    takeaway: '대표 작업 두 개를 PC에서는 나란히, 휴대폰에서는 위아래로 배치했어요.',
+    format: '학과 오픈캠퍼스 · 반응형 웹페이지',
+    takeaway: '날짜와 방문 안내를 첫 화면에 두고, 휴대폰에서는 사진이 아래로 내려가게 배치했어요.',
   },
   'marketing-copy': {
     format: '딸기라테 홍보 문구',
