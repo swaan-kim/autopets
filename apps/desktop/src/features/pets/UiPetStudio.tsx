@@ -596,6 +596,8 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
             : busy && progress ? <p className="pet-start-progress" role="status">{progressLine}</p>
             : <button className="button primary pet-start-button" data-agent-id="pet-selection.composer.start" disabled={startDisabled} onClick={start}>{startLabel}<span aria-hidden="true">{startMode === 'chat' ? '→' : '↗'}</span></button>}
         </div>
+        {/* A greyed-out button alone does not say what is missing. */}
+        {isDesktop && startMode === 'codex' && !task.trim() && !busy && !pendingChoice && <p className="pet-start-empty" data-agent-id="pet-selection.composer.empty-hint">할 일을 적으면 시작할 수 있어요.{canUseExample && ' 떠오르지 않으면 ‘예시 넣기’를 눌러 보세요.'}</p>}
         {!busy && progress && <p className="pet-start-progress" data-complete={progress.done === progress.steps.length}>{progressLine}</p>}
         {pendingChoice === 'host' && <div className="pet-start-choice" role="group" aria-label="어디서 시작할까요?">
           <p><strong>어디서 시작할까요?</strong> 고른 곳을 기억해요. 위의 ‘시작할 곳’에서 언제든 바꿀 수 있어요.</p>

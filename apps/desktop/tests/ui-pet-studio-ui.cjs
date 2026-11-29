@@ -111,9 +111,12 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     const input = flow.getByLabel('펫에게 맡길 일', { exact: true });
     assert.equal(await input.inputValue(), '', 'the request starts empty');
     assert.equal(await flow.getByRole('button', { name: 'Codex에서 시작', exact: true }).isDisabled(), true, 'an empty request cannot start');
+    const emptyHint = flow.locator('[data-agent-id="pet-selection.composer.empty-hint"]');
+    assert.equal(await emptyHint.innerText(), '할 일을 적으면 시작할 수 있어요. 떠오르지 않으면 ‘예시 넣기’를 눌러 보세요.', 'the disabled start says what is missing');
     await exampleToggle.press('Enter');
     await example.getByRole('button', { name: '이 요청 써보기', exact: true }).click();
     assert.equal(await input.inputValue(), entry.example);
+    assert.equal(await emptyHint.count(), 0, 'the hint leaves once there is a request');
     assert.equal(await input.evaluate(node => node === document.activeElement), true, 'the filled example is ready to edit');
     assert.deepEqual(await page.evaluate(() => window.__uiTest.calls.filter(call => /open_pet|save_pet|connect_ai/.test(call.name))), [], 'using the example only fills the draft');
     await openCopy(flow);

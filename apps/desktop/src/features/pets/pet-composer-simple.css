@@ -14,6 +14,7 @@
 .pet-start-chat { display: inline-flex; align-items: baseline; gap: 8px; max-width: 100%; margin: 0 0 12px; padding: 7px 12px; border-radius: 8px; background: #eef5f0; color: #20262b; }
 .pet-start-chat small { flex: none; color: #3f7a52; font-size: 12px; font-weight: 600; }
 .pet-start-chat strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.pet-start-empty { margin: 8px 0 0; color: #5d6870; font-size: 13px; line-height: 1.6; word-break: keep-all; }
 .pet-start-hint { margin: 0 0 12px; color: #5d6870; font-size: 14px; line-height: 1.6; word-break: keep-all; }
 .pet-start .composer-task { display: grid; gap: 6px; color: #606970; font-size: 13px; }
 .pet-start-task-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; min-height: 36px; }
