@@ -267,7 +267,7 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
   await popup.waitFor({ state: 'detached' });
   await petButton.click(); await popup.waitFor();
 
-  // A lost connection: amber dot, plain words, and "다시 연결" only opens the chat.
+  // A lost connection: amber dot, plain words, and "다시 연결" opens the chat with "펫 연결 확인" typed in (the app sends nothing).
   await overlay.evaluate(() => {
     window.__uiTest.state.petLinks[0].connected = false;
     window.__uiTest.emitEvent('autopets://snapshot', structuredClone(window.__uiTest.state));
@@ -277,7 +277,7 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
   await popup.locator('.pet-popup-guide.lost').getByText('채팅을 열어 펫 상태를 다시 확인해요.', { exact: true }).waitFor();
   if (shots) await popup.screenshot({ path: path.join(shots, 'pet-popup-lost.png') });
   await popup.getByRole('button', { name: '다시 연결', exact: true }).click();
-  await popup.getByText('채팅에 ‘펫 상태 확인’을 보내 주세요.', { exact: true }).waitFor();
+  await popup.getByText('채팅에 적힌 ‘펫 연결 확인’을 보내 주세요.', { exact: true }).waitFor();
   assert.deepEqual(await overlay.evaluate(() => window.__uiTest.calls.filter(call => call.name === 'open_pet_task').map(call => call.args)), [
     { target: value.petLinks[0].target, expectedRevision: await overlay.evaluate(() => window.__uiTest.state.petLinks[0].revision) },
   ]);
