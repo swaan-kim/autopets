@@ -48,7 +48,7 @@ exports.runPetDiscoveryChecks = async ({newPage,mockBridge,fixture,origin,screen
  await page.getByRole('status').filter({ hasText: 'Codex 열기를 요청했어요' }).waitFor();
  assert.deepEqual(await page.evaluate(() => window.__researchCalls), Array(2).fill({ target: null, expectedRevision: null }));
  await page.getByRole('button', { name: '펫 둘러보기', exact: true }).press('Enter');
- const daily = page.getByRole('button', { name: '하루 정리 펫 선택', exact: true });
+ const daily = page.getByRole('button', { name: '여행 일정 펫 선택', exact: true });
  const portrait = daily.locator('.workspace-pet-portrait');
  const art = daily.locator('.task-pet-art');
  const still = art.locator('.companion-pet[data-playing="false"] [data-clip="still"]');
@@ -70,7 +70,7 @@ exports.runPetDiscoveryChecks = async ({newPage,mockBridge,fixture,origin,screen
  assert.notEqual(await cardSurface(), restingSurface, 'the card surface responds with the pet');
  await page.mouse.move(1, 1);
  assert.equal(await settleTransform(), 'none', 'leaving the card restores the resting pose');
- await page.getByRole('button', { name: '하루 정리 즐겨찾기', exact: true }).focus();
+ await page.getByRole('button', { name: '여행 일정 즐겨찾기', exact: true }).focus();
  await page.keyboard.press('Tab');
  assert.notEqual(await settleTransform(), 'none', 'keyboard focus also moves the pet');
  assert.equal(await still.count(), 1, 'keyboard focus keeps the same pose');
@@ -81,7 +81,7 @@ exports.runPetDiscoveryChecks = async ({newPage,mockBridge,fixture,origin,screen
  const detail = page.locator('.pet-start');
  const selectedArt = detail.locator('.workspace-pet-portrait .task-pet-art');
  await selectedArt.locator('.companion-pet[data-assets="ready"]').waitFor();
- assert.equal(await selectedArt.getAttribute('data-role'), 'daily-plan');
+ assert.equal(await selectedArt.getAttribute('data-role'), 'travel-plan');
  assert.ok(await selectedArt.locator('.task-pet-prop').isVisible(), 'the detail portrait keeps the same role prop');
  assert.equal(await selectedArt.evaluate(element => element.getAnimations().length), 0);
  await leaveComposer(detail);

@@ -9,6 +9,11 @@ export interface PetCatalogEntry {
   publisher: string; source: string | null; template: PetRoleTemplate;
 }
 export const petCatalog = data as PetCatalogEntry[];
+// Pets no longer offered when picking one. They stay in the catalog, so a pet somebody already
+// saved, its skill and its past work keep working exactly as before.
+// 하루 정리: it only writes a timetable into the chat; nothing stays in the app for the pet to follow up.
+const UNLISTED = new Set(['daily-plan']);
+export const listedPetCatalog = petCatalog.filter(entry => !UNLISTED.has(entry.id));
 export const allPetCatalog = [...petCatalog, ...promptPets];
 export const catalogFor = (template: PetRoleTemplate) => {
   const candidates = allPetCatalog.filter(entry =>
