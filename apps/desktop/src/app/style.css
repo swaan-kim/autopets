@@ -261,11 +261,12 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding: 17px 0 0;
 .context-before { color: #8b8b8b; }
 .context-after { color: #5b5b5b; }
 .quick-card-stack { width: 320px; max-width: 100%; flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; border-radius: 14px; }
-@media (max-height: 380px) {
-  .pet-overlay.expanded .floating-pet { min-height: 0; }
-  .pet-overlay.expanded .pet-hit { height: 92px; }
-  .pet-overlay.expanded :is(.task-pet-art, .overlay-idle-pet, .pet-hit > .pet-art) { --pet-size: 88px; --frame: 88px; }
-}
+/* While the card is open the pet shrinks and its name tag steps aside (the card shows it),
+   so the whole card fits the window without a scrollbar. */
+.pet-overlay.expanded .floating-pet { min-height: 0; }
+.pet-overlay.expanded .pet-hit { height: 92px; }
+.pet-overlay.expanded :is(.task-pet-art, .overlay-idle-pet, .pet-hit > .pet-art) { --pet-size: 88px; --frame: 88px; }
+.pet-overlay.expanded .floating-pet > .floating-label { display: none; }
 .pet-quick-card { width: 320px; max-width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 14px; background: #fcfcfcfa; box-shadow: 0 4px 14px #36363620; }
 .quick-card-header { display: flex; align-items: center; gap: 5px; }
 .quick-card-header h2 { flex: 1; min-width: 0; margin: 0; color: #525252; font-size: 14px; line-height: 1.6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
