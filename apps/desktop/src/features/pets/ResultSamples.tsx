@@ -18,8 +18,8 @@ export const resultSections: Record<string, { format: string; views?: string[]; 
     takeaway: '문제를 풀었던 채팅에서 다시 열고, 복습할 때가 된 문제부터 풀어요.',
   },
   'ui-webpage': {
-    format: '포트폴리오 · 반응형 웹페이지',
-    takeaway: '대표 작업 두 개를 PC에서는 나란히, 휴대폰에서는 위아래로 배치했어요.',
+    format: '학과 오픈캠퍼스 · 반응형 웹페이지',
+    takeaway: '날짜와 방문 안내를 첫 화면에 두고, 휴대폰에서는 사진이 아래로 내려가게 배치했어요.',
   },
   'marketing-copy': {
     format: '딸기라테 홍보 문구',
@@ -57,6 +57,20 @@ const questions = [
   { title: '친구를 만나려고 한 시간 일하는 걸 포기했다면?', answer: '시급이 1만 원이었다면, 일을 해서 받을 수 있던 1만 원이 기회비용이에요.' },
   { title: '포기한 선택지가 여러 개라면?', answer: '포기한 대안 중 가장 가치 있는 하나를 골라요.' },
 ];
+
+// Wrong answers come back tomorrow and right ones after a few days, as the review helper schedules them.
+const reviewSteps = [
+  { when: '오늘', note: '10문제 풀이', state: 'done' },
+  { when: '내일', note: '틀린 2문제 다시', state: 'next' },
+  { when: '3일 뒤', note: '맞힌 8문제 확인', state: 'later' },
+  { when: '그다음', note: '간격이 점점 늘어요', state: 'far' },
+];
+const batches = [
+  { name: '기회비용', count: 10, right: 8, when: '오늘 2', today: true },
+  { name: '수요와 공급', count: 8, right: 6, when: '내일', today: false },
+  { name: '한계효용', count: 6, right: 6, when: '5일 뒤', today: false },
+];
+const choices = ['책을 사는 데 쓴 돈', '영화에서 얻었을 즐거움', '책을 읽은 시간', '책과 영화 둘 다'];
 
 function Sample({ kind, detail, title, meta, children }: { kind: string; detail: boolean; title: string; meta: string; children: ReactNode }) {
   const Surface = detail ? 'div' : 'span';
@@ -108,13 +122,25 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
             <span className="sample-stop-place"><strong>{stop.title}</strong><small>{stop.note}</small></span>
           </span>)}
         </span>
+        {detail && <svg className="sample-map" viewBox="0 0 320 84" role="img" aria-label="전포 골목에서 서면을 지나 부산역으로 가는 길">
+          <path className="sample-map-sea" d="M0 66 Q70 50 150 62 T320 52 V84 H0Z" />
+          <path className="sample-map-road" d="M34 30 C86 8 118 54 164 36 S246 14 288 40" />
+          {[[34, 30, '전포 골목'], [164, 36, '서면'], [288, 40, '부산역']].map(([x, y, name]) => <g key={name}>
+            <circle cx={x} cy={y} r="6" /><text x={x} y={Number(y) + 20} textAnchor="middle">{name}</text>
+          </g>)}
+        </svg>}
         <span className="sample-note">{detail ? '열차 시간에 맞춰 마지막 이동을 조정해요.' : '도착 뒤 바다와 전시를 순서대로 둘러봐요.'}</span>
         {!detail && <small className="sample-photo-credit">광안리 사진 · Gregory Foster · CC BY 2.0</small>}
       </Sample>;
     case 'study-helper':
       if (detail) return <Sample {...mode} title="기회비용 복습" meta="문제 3개 · 눌러서 해설 보기">
         <div className="sample-quiz">
-          {questions.map(question => <details key={question.title}>
+          <div className="sample-choice">
+            <strong><b>1.</b> 책을 읽느라 영화를 포기했다면, 기회비용은?</strong>
+            <ol>{choices.map((choice, index) => <li key={choice} data-correct={index === 1 || undefined}><span aria-hidden="true">{'①②③④'[index]}</span>{choice}{index === 1 && <em>정답</em>}</li>)}</ol>
+            <p>고르지 않은 것 가운데 가장 좋은 대안, 영화에서 얻었을 즐거움이에요.</p>
+          </div>
+          {questions.slice(1).map(question => <details key={question.title}>
             <summary>{question.title}</summary>
             <p>{question.answer}</p>
           </details>)}
@@ -135,11 +161,24 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
         <span className="sample-note">이 경우에 놓친 가치는 영화에서 얻었을 즐거움이에요.</span>
       </Sample>;
     case 'review-helper':
-      if (detail) return <Sample {...mode} title="기회비용 문제 묶음" meta="문제 10개">
-        <span className="sample-note">지난번 8개를 맞혔어요. 오늘 복습할 2문제를 원래 Codex 채팅에서 풀어요.</span>
+      if (detail) return <Sample {...mode} title="문제 묶음 3개" meta="오늘 복습 2문제">
+        <span className="sample-batches" role="list">
+          {batches.map(batch => <span role="listitem" key={batch.name}>
+            <span className="sample-batch-name"><strong>{batch.name}</strong><small>{batch.count}문제 · 지난번 {batch.right}/{batch.count}</small></span>
+            <span className="sample-batch-bar" aria-hidden="true"><i style={{ width: `${batch.right / batch.count * 100}%` }} /></span>
+            <em data-today={batch.today || undefined}>{batch.when}</em>
+          </span>)}
+        </span>
+        <span className="sample-note">복습할 때가 된 묶음부터, 문제를 풀었던 Codex 채팅에서 다시 풀어요.</span>
       </Sample>;
-      return <Sample {...mode} title="다음 복습은 3일 뒤" meta="경제 개념 · 기회비용">
-        <span className="sample-note">틀린 문제부터 다시 풀 수 있도록 문제 묶음에 담았어요.</span>
+      return <Sample {...mode} title="틀린 2문제는 내일 다시" meta="경제 개념 · 기회비용">
+        <span className="sample-review-track" role="list" aria-label="복습 일정">
+          {reviewSteps.map(step => <span role="listitem" key={step.when} data-step={step.state}><i aria-hidden="true" /><strong>{step.when}</strong><small>{step.note}</small></span>)}
+        </span>
+        <span className="sample-review-score">
+          <span><strong>8</strong>맞힌 문제</span>
+          <span data-again=""><strong>2</strong>다시 볼 문제</span>
+        </span>
       </Sample>;
     default:
       return null;
