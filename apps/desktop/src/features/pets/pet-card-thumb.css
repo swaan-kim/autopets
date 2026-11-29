@@ -30,5 +30,4 @@
 .role-result-preview .cafe-print { height: 100%; min-height: 0; }
 .role-result-preview .cafe-print img { max-height: none; }
 .role-result-preview .web-example { overflow: hidden; }
-.role-result-preview .web-frame { display: flex; flex-direction: column; height: 100%; }
-.role-result-preview .web-frame img { flex: 1; min-height: 0; aspect-ratio: auto; }
+.role-result-preview .web-frame { height: 100%; }

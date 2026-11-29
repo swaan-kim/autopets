@@ -19,7 +19,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     const card = page.getByRole('button', { name: `${entry.name} 펫 선택`, exact: true });
     const artwork = node => {
       const web = node.querySelector('.web-example');
-      if (web) return web.dataset.device + (web.querySelector('img')?.getAttribute('src') ?? '');
+      if (web) return web.dataset.device + web.textContent;
       return node.querySelector('.cafe-print, .report-slide, .result-sample-art, .sample-travel-cover')?.textContent
         ?? node.querySelector('[data-sample-kind]')?.textContent;
     };
@@ -79,8 +79,9 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     assert.notEqual(sectionArtwork, cardArtwork, 'the second view shows a different part of the example');
     if (entry.id === 'ui-webpage') {
       assert.equal(await preview.locator('.web-example').getAttribute('data-device'), 'mobile');
-      assert.ok((await preview.locator('.web-example img').getAttribute('src')).endsWith('/mobile.webp'), 'the phone page shows the phone render of the same page');
-      assert.equal(await preview.locator('.web-example img').evaluate(image => image.complete && image.naturalWidth > 0), true, 'the page render loads');
+      assert.equal(await preview.locator('.web-site .site-logo').innerText(), 'Planit', 'the example is a whole site: a logo, a headline and features');
+      assert.equal(await preview.locator('.site-features > span').count(), 3);
+      assert.equal(await preview.locator('.site-menu').isVisible(), false, 'in the phone frame the menu folds away');
     }
     if (entry.id === 'study-helper') {
       // The first question is shown worked out, the way the pet asks it: four choices, one marked.

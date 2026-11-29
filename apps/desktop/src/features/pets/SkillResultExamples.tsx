@@ -34,15 +34,37 @@ function CafeExample({ page, compact }: { page: number; compact: boolean }) {
   </span>;
 }
 
-// A real page, not a drawing: these are renders of the local open-campus page in
-// public/assets/design-example-v1 (index.html), the kind of page this pet's skill is for.
+// A service landing page the way this pet's skill builds one: a menu, one clear headline with a
+// start button, a glimpse of the product and three features. Drawn in markup, so it stays sharp at
+// any size; the same page reflows inside the phone frame.
+const siteTasks: [string, boolean][] = [['장소 예약', true], ['참석 투표', true], ['준비물 나누기', true], ['회비 정산', false]];
+const siteFeatures = [['일정 투표', '되는 날을 한 번에 모아요'], ['준비물 나누기', '누가 무엇을 챙길지 정해요'], ['회비 정산', '낸 사람과 남은 금액을 봐요']];
+
 function WebExample({ mobile }: { mobile: boolean }) {
-  const [failed, setFailed] = useState(false);
   return <span className="web-example" data-device={mobile ? 'mobile' : 'desktop'}>
     <span className="web-frame">
-      {!mobile && <span className="web-bar" aria-hidden="true"><i /><i /><i /><span>moru.example/open-campus</span></span>}
-      {failed ? <span className="web-fallback"><b>모루 오픈캠퍼스</b>5월 22일 토요일 · 방문 안내</span>
-        : <img src={`/assets/design-example-v1/${mobile ? 'mobile' : 'desktop'}.webp`} alt={`모루대학교 디자인학과 오픈캠퍼스 소개 페이지를 ${mobile ? '휴대폰' : 'PC'}에서 본 모습`} onError={() => setFailed(true)} />}
+      {!mobile && <span className="web-bar" aria-hidden="true"><i /><i /><i /><span>planit.example</span></span>}
+      <span className="web-site">
+        <span className="site-nav">
+          <b className="site-logo"><i aria-hidden="true" />Planit</b>
+          <span className="site-menu"><em>홈</em><em>기능</em><em>사용법</em><em>소개</em></span>
+          <span className="site-actions"><em>로그인</em><strong>시작하기</strong></span>
+        </span>
+        <span className="site-hero">
+          <span className="site-copy">
+            <small>동아리 모임을 한곳에서</small>
+            <strong>모임 준비,<br />Planit으로 끝내요</strong>
+            <span>일정 투표부터 준비물과 회비까지, 한 화면에서 함께 챙겨요.</span>
+            <span className="site-cta"><b>무료로 시작하기 →</b><em>둘러보기</em></span>
+          </span>
+          <span className="site-panel" aria-hidden="true">
+            <span className="site-panel-head">이번 주 모임<small>3 / 4 완료</small></span>
+            <span className="site-bar"><i /></span>
+            {siteTasks.map(([name, done]) => <span className="site-row" key={name} data-done={done || undefined}><i />{name}</span>)}
+          </span>
+        </span>
+        <span className="site-features">{siteFeatures.map(([name, note]) => <span key={name}><i aria-hidden="true" /><b>{name}</b><small>{note}</small></span>)}</span>
+      </span>
     </span>
   </span>;
 }

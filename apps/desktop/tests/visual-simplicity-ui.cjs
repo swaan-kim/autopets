@@ -68,7 +68,7 @@ exports.runVisualSimplicityChecks = async ({ newPage, mockBridge, fixture, origi
   const example = page.getByRole('dialog', { name: '웹페이지 만들기 디자인 예시', exact: true });
   await example.waitFor();
   assert.equal(await device(example), 'mobile');
-  assert.ok((await example.locator('.web-example img').getAttribute('src')).endsWith('/mobile.webp'));
+  assert.equal(await example.locator('.web-site .site-features > span').count(), 3);
   assert.equal(await example.getByRole('button', { name: '닫기 ×', exact: true }).evaluate(el => document.activeElement === el), true);
   await page.keyboard.press('Escape'); await example.waitFor({ state: 'hidden' });
   assert.equal(await openExample.evaluate(el => document.activeElement === el), true, 'example close returns focus');
