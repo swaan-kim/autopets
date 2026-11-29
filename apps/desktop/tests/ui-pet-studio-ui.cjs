@@ -179,11 +179,14 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   assert.equal(await flow.locator('input[aria-label="표준"]').isChecked(),true);
   await closePetPanel(flow);
   assert.equal(await flow.getByLabel('펫에게 맡길 일',{exact:true}).inputValue(),'학과 행사 소개\n날짜와 프로그램 포함');
-  // First use: start asks once where to begin; choosing Codex is also the consent to connect it.
+  // First use: the button names the place, so start asks one thing only: the consent to connect Codex.
   await page.evaluate(() => { window.__uiTest.connectionError='fixture unavailable'; });
   await flow.getByRole('button',{name:'Codex에서 시작',exact:true}).click();
-  assert.equal(await count('connect_ai'),0,'nothing connects before the user chooses');
-  await flow.getByRole('group',{name:'어디서 시작할까요?'}).getByRole('button',{name:'Codex',exact:true}).click();
+  assert.equal(await count('connect_ai'),0,'nothing connects before the user agrees');
+  assert.equal(await flow.getByRole('group',{name:'어디서 시작할까요?'}).count(),0,'the place is not asked twice');
+  const consent = flow.getByRole('alert').filter({hasText:'Codex와 연결할게요'});
+  assert.ok((await consent.innerText()).includes('Claude에서 하려면 위의 ‘시작할 곳’에서 바꿔 주세요.'));
+  await consent.getByRole('button',{name:'연결하고 시작',exact:true}).click();
   await flow.getByRole('alert').filter({hasText:'처리하지 못했어요'}).waitFor(); assert.equal(await count('connect_ai'),1);
   assert.equal(await count('open_pet_in_codex'),0,'a failed connection stops before opening Codex');
   assert.equal(await flow.getByText('펫 저장 ✓ · Codex 연결 · 새 대화 열림',{exact:true}).isVisible(),true,'the status line shows where it stopped');
