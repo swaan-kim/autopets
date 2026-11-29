@@ -11,7 +11,7 @@ const source = skillSourceFor(entry);
 const resultImage = '/assets/companion-v1/verified-web-result.webp';
 const stages: { state: CompanionState; title: string; caption: string; duration?: number }[] = [
   { state: 'idle', title: '“학과 행사 소개 페이지 만들어줘.”', caption: '요청 예시' },
-  { state: 'receive', title: '준비해볼게요.', caption: '작업 방법과 설정 준비', duration: 1500 },
+  { state: 'receive', title: '준비해볼게요.', caption: '작업 방법과 설정 준비', duration: 2000 },
   { state: 'planning', title: '이렇게 만들어볼까요?', caption: '행사 소개 → 일정 → 신청 안내', duration: 3800 },
   { state: 'waiting', title: '계획을 확인해 주세요.', caption: '실제 작업은 Codex 채팅에서 확인해요.' },
   { state: 'working', title: '만드는 중이에요.', caption: '진행은 펫에서, 결과는 기존 채팅에서.', duration: 4800 },
