@@ -6,6 +6,11 @@
 .companion-motion { transform-origin: 50% 20%; }
 .companion-stance { transform-origin: 50% 92%; }
 .companion-previous-pose { position: absolute; inset: 0; opacity: 0; }
+/* Trial soft parts (usePetSoftBody): the canvas redraws the shown cell with bent ears, tuft and tail,
+   12.5% larger on each side so a swinging ear is not cut. The sprite keeps running underneath, unseen. */
+.companion-soft { position: absolute; inset: -12.5%; width: 125%; height: 125%; pointer-events: none; display: none; }
+.companion-body[data-soft="true"] > .companion-soft { display: block; }
+.companion-body[data-soft="true"] > .companion-sprite, .companion-body[data-soft="true"] > .companion-cell-blend { visibility: hidden; }
 .companion-cell-blend { position: absolute; inset: 0; display: block; opacity: 0; background-repeat: no-repeat; transform-origin: 50% 90%; pointer-events: none; }
 .companion-pet[data-playing="true"]:not([data-state="error"]) .companion-body { animation: companion-presence 4.8s ease-in-out infinite; }
 /* Trouble (#108): narrowed eyes (social 1), sunk a little, a small head shake now and then, and a "!" mark.
@@ -23,4 +28,4 @@
 .task-pet-art[data-companion="true"][data-companion-state="working"] .task-pet-prop { display: block; width: 56%; height: 48%; right: 21%; bottom: -1%; }
 .companion-pet, .companion-sprite { pointer-events: none; }
 /* Reduced motion keeps the paw registration of the still cell but no movement layers. */
-@media (prefers-reduced-motion: reduce) { .companion-motion, .companion-stance, .companion-reaction { transform: none !important; } .companion-body { animation: none !important; } .companion-cell-blend { display: none; } }
+@media (prefers-reduced-motion: reduce) { .companion-soft { display: none !important; } .companion-motion, .companion-stance, .companion-reaction { transform: none !important; } .companion-body { animation: none !important; } .companion-cell-blend { display: none; } }
