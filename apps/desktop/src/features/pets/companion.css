@@ -29,3 +29,6 @@
 .companion-pet, .companion-sprite { pointer-events: none; }
 /* Reduced motion keeps the paw registration of the still cell but no movement layers. */
 @media (prefers-reduced-motion: reduce) { .companion-soft { display: none !important; } .companion-motion, .companion-stance, .companion-reaction { transform: none !important; } .companion-body { animation: none !important; } .companion-cell-blend { display: none; } }
+/* What the pet wears (petCustomArt). It rides on the body, so it follows every lean and hop. */
+.companion-wear { position: absolute; inset: 0; display: block; pointer-events: none; transition: opacity .14s ease; }
+.companion-wear[data-show="false"] { opacity: 0; }
