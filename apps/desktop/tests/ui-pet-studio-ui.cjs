@@ -11,38 +11,87 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   for (const entry of catalog) {
     const page = await newPage({ width: 992, height: 688 }); await mockBridge(page, base); await page.goto(origin); await openCatalog(page);
     await page.getByRole('button', { name: entry.category === 'daily' ? '일상' : '업무', exact: true }).click();
-    // The card shows the "그냥 시켰을 때 ↔ 펫" comparison; the detail screen and its enlarged view keep
-    // the same shared example (#82, #94).
+    // The same authored example is shown on the card, in the detail screen and enlarged (#82).
     const card = page.getByRole('button', { name: `${entry.name} 펫 선택`, exact: true });
-    const artwork = node => node.querySelector('[data-sample-kind]')?.textContent ?? node.querySelector('.result-thumbnail img')?.getAttribute('src');
-    assert.match(await card.locator('.pct-t[role="img"]').getAttribute('aria-label'), new RegExp(`^${entry.name}: 그냥 시키면 `), 'the card shows the comparison');
-    assert.equal(await card.locator('.result-thumbnail-label').innerText(), '그냥 시켰을 때 ↔ 펫');
+    const artwork = node => {
+      const portfolio = node.querySelector('.portfolio-example');
+      if (portfolio) return portfolio.dataset.device + portfolio.textContent;
+      return node.querySelector('.cafe-print, .report-slide, .result-sample-art, .sample-travel-cover')?.textContent
+        ?? node.querySelector('[data-sample-kind]')?.textContent;
+    };
+    const cardArtwork = await card.evaluate(artwork);
+    assert.ok(cardArtwork, 'the card shows a result example');
     assert.equal(await card.locator('button, details').count(), 0, 'a card preview has no nested controls');
+    if (entry.id === 'travel-plan' || entry.id === 'marketing-copy') {
+      const expected = entry.id === 'travel-plan' ? ['gwangalli.webp'] : ['strawberry-latte.webp'];
+      const assets = await card.locator('.result-thumbnail img').evaluateAll(images => Promise.all(images.map(async image => {
+        image.loading = 'eager';
+        await image.decode();
+        return new URL(image.src).pathname.split('/').pop();
+      })));
+      assert.deepEqual(assets, expected, 'the location and drink photos load from bundled examples');
+    }
     await card.click();
     // The card opens one detail screen: preview on the left, the request and one start button on the right.
     const flow = page.locator('.workspace-role-detail.pet-start');
     assert.equal(await flow.getAttribute('data-agent-scope'), 'pet-selection');
     assert.equal(await flow.getByRole('button', { name: 'Codex에서 시작', exact: true }).getAttribute('data-agent-id'), 'pet-selection.composer.start');
-    assert.equal(await flow.getByRole('button', { name: '바꾸기', exact: true }).getAttribute('data-agent-id'), 'pet-selection.composer.change');
+    assert.equal(await flow.getByRole('button', { name: '시작 설정', exact: true }).getAttribute('data-agent-id'), 'pet-selection.composer.change');
     const preview = flow.locator('.result-preview');
     assert.equal(await preview.count(), 1, 'the result preview is shown once, beside the request');
     assert.equal(await preview.getAttribute('data-evidence'), 'design-example');
     assert.equal(await preview.locator('figcaption small').innerText(), '디자인 예시');
-    const detailArtwork = await preview.evaluate(artwork);
-    assert.ok(detailArtwork, 'the detail screen shows the shared example');
+    assert.equal(await preview.evaluate(artwork), cardArtwork, 'the card and the detail screen show the same example');
     const enlarge = flow.getByRole('button', { name: '크게 보기 ↗', exact: true });
     await enlarge.click();
     const enlarged = page.getByRole('dialog');
     await enlarged.waitFor();
-    assert.equal(await enlarged.evaluate(artwork), detailArtwork, 'enlarging keeps the same example');
+    assert.equal(await enlarged.evaluate(artwork), cardArtwork, 'enlarging keeps the same example');
     await page.keyboard.press('Escape');
     await enlarged.waitFor({ state: 'detached' });
     assert.equal(await enlarge.evaluate(node => node === document.activeElement), true, 'Escape returns focus to the button that opened it');
     assert.deepEqual(await page.evaluate(() => window.__uiTest.calls.filter(call => /open_pet|save_pet|connect_ai/.test(call.name))), [], 'looking at an example starts nothing');
     assert.equal(await flow.locator('.pet-start-change').count(), 0, 'less common settings stay folded');
-    assert.equal(await flow.locator('.composer-identity .pet-source-line').count(), 0, 'default identity keeps only pet and name');
-    assert.equal(await flow.locator('.pet-skill-source').count(), 0, 'long provenance is disclosed on request');
-    await showMore(flow);
+    assert.equal(await flow.locator('.composer-identity .pet-source-line').count(), 1, 'the introduction names the bundled source');
+    assert.equal(await flow.locator('.pet-skill-source').isVisible(), false, 'full source information starts folded');
+    assert.equal(await flow.getByRole('region', { name: '사용 안내', exact: true }).getByText(entry.limit, { exact: true }).isVisible(), true, 'the output limitation stays visible');
+    const example = flow.locator('.pet-detail-example');
+    assert.equal(await example.getAttribute('data-evidence'), 'design-example');
+    assert.equal(await example.getByText(entry.example, { exact: true }).isVisible(), false);
+    const exampleToggle = example.locator('summary');
+    await exampleToggle.press('Enter');
+    assert.equal(await example.getByText(entry.example, { exact: true }).isVisible(), true);
+    await exampleToggle.press('Enter');
+    const gallery = preview.getByRole('group', { name: '미리보기 화면', exact: true });
+    assert.equal(await gallery.getByRole('button').count(), ({ 'marketing-copy': 3, presentation: 4 }[entry.id] ?? 2));
+    const initialPage = entry.id === 'presentation' ? 1 : 0;
+    const full = gallery.getByRole('button').nth(initialPage);
+    const section = gallery.getByRole('button').nth(initialPage + 1);
+    await section.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await full.getAttribute('aria-pressed'), 'false');
+    assert.equal(await section.getAttribute('aria-pressed'), 'true');
+    const sectionArtwork = await preview.evaluate(artwork);
+    assert.notEqual(sectionArtwork, cardArtwork, 'the second view shows a different part of the example');
+    if (entry.id === 'ui-webpage') {
+      assert.equal(await preview.locator('.portfolio-example').getAttribute('data-device'), 'mobile');
+      assert.deepEqual(await preview.locator('.portfolio-projects > span > b').allTextContents(), ['물결 전시', '잔향 EP']);
+    }
+    if (entry.id === 'study-helper') {
+      const question = preview.getByText('책을 읽고 영화를 포기했다면?', { exact: true });
+      const answer = preview.getByText('영화에서 얻었을 즐거움이 기회비용이에요.', { exact: true });
+      assert.equal(await answer.isVisible(), false, 'the practice answer stays hidden until asked for');
+      await question.press('Enter');
+      assert.equal(await answer.isVisible(), true);
+      await question.press('Enter');
+    }
+    await enlarge.focus(); await page.keyboard.press('Enter'); await enlarged.waitFor();
+    assert.equal(await enlarged.evaluate(artwork), sectionArtwork, 'enlarging keeps the selected example section');
+    await enlarged.getByRole('group', { name: '미리보기 화면', exact: true }).getByRole('button').nth(initialPage).click();
+    assert.equal(await enlarged.evaluate(artwork), cardArtwork, 'the enlarged view can switch parts without closing');
+    await page.keyboard.press('Escape'); await enlarged.waitFor({ state: 'detached' });
+    assert.equal(await full.getAttribute('aria-pressed'), 'true', 'the page keeps the part chosen in the enlarged view');
+    await flow.locator('summary').getByText('스킬 출처', { exact: true }).click();
     const source = flow.getByRole('region', { name: '이 펫의 스킬 출처' });
     await source.waitFor();
     const originLink = source.getByRole('link', { name: 'GitHub 원본 보기 ↗', exact: true });
@@ -53,13 +102,16 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     if (entry.id === 'presentation') assert.ok((await source.locator(':scope > strong').innerText()).startsWith('frontend-slides'));
     const input = flow.getByLabel('펫에게 맡길 일', { exact: true });
     assert.equal(await input.inputValue(), '', 'the request starts empty');
-    assert.equal(await input.getAttribute('placeholder'), entry.example);
     assert.equal(await flow.getByRole('button', { name: 'Codex에서 시작', exact: true }).isDisabled(), true, 'an empty request cannot start');
-    await flow.getByRole('button', { name: '예시로 채우기', exact: true }).click();
+    await exampleToggle.press('Enter');
+    await example.getByRole('button', { name: '이 요청 써보기', exact: true }).click();
     assert.equal(await input.inputValue(), entry.example);
+    assert.equal(await input.evaluate(node => node === document.activeElement), true, 'the filled example is ready to edit');
+    assert.deepEqual(await page.evaluate(() => window.__uiTest.calls.filter(call => /open_pet|save_pet|connect_ai/.test(call.name))), [], 'using the example only fills the draft');
     await openCopy(flow);
     assert.equal(await flow.locator('input[aria-label="Figma 시안 활용"]').count(), entry.id === 'ui-webpage' ? 1 : 0);
     await input.fill(`${entry.example}\n한글 추가 조건`);
+    assert.equal(await example.getByRole('button', { name: '이 요청 써보기', exact: true }).count(), 0, 'the example cannot replace a draft');
     await leaveComposer(flow); await dismissRoleDetail(page);
     await chooseRole(page, entry.name);
     await openCopy(flow);
@@ -70,7 +122,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     await flow.getByText('쓸 Codex 채팅에 붙여넣고 보내세요.', { exact: true }).waitFor();
     const actual = await page.evaluate(() => ({ pet: window.__uiTest.roles.pets[0], prompt: window.__uiTest.clipboard, links: window.__uiTest.state.petLinks, calls: window.__uiTest.calls }));
     assert.deepEqual(actual.pet.template, entry.template); assert.ok(actual.prompt.includes('한글 추가 조건'));
-    assert.equal(actual.prompt.includes('계획만 세워줘'), entry.template.planFirst); assert.equal(actual.links.length, 0);
+    assert.equal(actual.prompt.includes('계획만 세워줘') || actual.prompt.includes('recipe=presentation'), entry.template.planFirst); assert.equal(actual.links.length, 0);
     assert.equal(actual.calls.filter(call => call.name === 'connect_ai').length, 0, 'prepared host skips setup');
     await page.close();
   }
@@ -270,12 +322,12 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   });
   await chatPage.goto(origin); await chooseRole(chatPage, '웹페이지 만들기');
   const chatFlow = chatPage.locator('.pet-start');
-  await chatFlow.getByRole('heading', { name: '이 채팅에서 시작할까요?', exact: true }).waitFor();
+  await chatFlow.locator('.pet-start-chat').waitFor();
   assert.ok((await chatFlow.locator('.pet-start-summary').innerText()).includes('Codex 채팅 calling · 66666666'), 'a chat Codex has not named yet keeps folder · id');
   // Codex named (or renamed) the chat meanwhile: coming back to the app shows that name; the id stays on hover.
   await chatPage.evaluate(id => { window.__uiTest.chatTitles = { [id]: '학과 행사 페이지' }; window.dispatchEvent(new Event('focus')); }, CALLING);
   await chatPage.waitForFunction(() => document.querySelector('.pet-start-summary')?.textContent?.includes('Codex 채팅 학과 행사 페이지 ·'));
-  assert.equal(await chatFlow.locator('.pet-start-chat strong').innerText(), '학과 행사 페이지', 'the calling chat is named under the question, not only in the summary');
+  assert.equal(await chatFlow.locator('.pet-start-chat strong').innerText(), '학과 행사 페이지', 'the calling chat is named next to the request');
   assert.match(await chatFlow.locator('.pet-start-summary > span').first().getAttribute('title'), new RegExp(`calling · ${CALLING}$`), 'hover keeps the folder and full chat id');
   const startHere = chatFlow.getByRole('button', { name: '이 채팅에서 시작', exact: true });
   assert.equal(await startHere.getAttribute('data-agent-id'), 'pet-selection.composer.start');
@@ -284,10 +336,10 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   await chatPage.waitForFunction(() => window.__uiTest.onboardingActive === true);
   await chatPage.evaluate(() => { window.__uiTest.holdChat = true; });
   await startHere.evaluate(button => { button.click(); button.click(); });
-  await chatFlow.getByText('펫 저장 ✓ · 채팅에 입력 …', { exact: true }).waitFor();
+  await chatFlow.getByText('펫 저장 ✓ · 채팅 열기 …', { exact: true }).waitFor();
   await chatPage.evaluate(() => { window.__uiTest.holdChat = false; window.__uiTest.releaseChat(); });
-  await chatFlow.getByText('펫 저장 ✓ · 채팅에 입력 ✓', { exact: true }).waitFor();
-  await chatFlow.getByText('Codex 채팅 입력창에 요청을 넣었어요. 보내기만 누르세요.', { exact: true }).waitFor();
+  await chatFlow.getByText('펫 저장 ✓ · 채팅 열기 ✓', { exact: true }).waitFor();
+  await chatFlow.getByText('Codex 채팅을 열었어요. 입력칸의 요청을 확인하고 보내 주세요.', { exact: true }).waitFor();
   // The pet now works in Codex: minimizing Codex focuses this screen, which must not hide the working pet.
   await chatPage.waitForFunction(() => window.__uiTest.onboardingActive === false);
   const typed = await chatPage.evaluate(() => window.__uiTest.calls.filter(call => call.name === 'open_pet_in_codex_chat').map(call => call.args));
@@ -324,7 +376,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   const fromChat = recFlow.getByRole('region', { name: 'Codex 채팅에서 온 요청', exact: true });
   await fromChat.waitFor();
   assert.ok((await fromChat.innerText()).includes('동아리 소개 페이지를 만들어줘'));
-  assert.equal(await recFlow.getByLabel('펫에게 맡길 일', { exact: true }).count(), 0, 'the chat request replaces the input; editing it is under "바꾸기"');
+  assert.equal(await recFlow.getByLabel('펫에게 맡길 일', { exact: true }).count(), 0, 'the chat request replaces the input; editing it is under "시작 설정"');
   await recFlow.getByRole('button', { name: '이 채팅에서 시작', exact: true }).click();
   await recFlow.locator('.composer-applied').waitFor();
   const recCalls = await recPage.evaluate(() => window.__uiTest.calls);

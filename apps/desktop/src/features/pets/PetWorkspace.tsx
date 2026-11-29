@@ -1,15 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { PetJob, PetLink, SavedPet } from '@autopets/contracts/types';
 import { PetJobList } from './PetJobs';
-import { SkillHub } from './SkillHub';
+import { ResearchSkills } from './ResearchSkills';
 import { petCatalog, allPetCatalog, catalogFor, type PetCatalogEntry } from './petCatalog';
-import { TaskPetArt, ResultPreview } from './TaskPetArt';
+import { TaskPetArt } from './TaskPetArt';
 import { FavoriteButton } from './PetIntroduction';
 import { ExplicitPet } from './ExplicitPet';
-import { PetSkillSource } from './PetSkillSource';
 import { PetCardThumb } from './PetCardThumb';
 import { PetHome } from './PetHome';
 import { PromptIdeaLibrary } from './PromptIdeaLibrary';
+import { PetCustomButton, PetCustomPage, usePetCustom, type PetCustomScreen } from './PetCustom';
 
 export type PetWorkspaceView = 'home' | 'pets' | 'catalog' | 'saved';
 const groupFor = (link: PetLink, disconnected: boolean) => {
@@ -20,15 +20,24 @@ const groupFor = (link: PetLink, disconnected: boolean) => {
 };
 const groups = [['attention', '확인이 필요해요'], ['working', '함께하고 있어요'], ['complete', '최근 결과'], ['ready', '준비된 펫']] as const;
 const categoryNames = { all: '전체', daily: '일상', work: '업무' } as const;
-const rolePromises: Partial<Record<string, string>> = {
-  'daily-plan': '무리하게 다 넣지 않아요',
-  'travel-plan': '확인 못 한 건 확정하지 않아요',
-  'study-helper': '정답은 풀고 나서 보여줘요',
-  'review-helper': '잊을 때쯤 다시 물어봐요',
-  'ui-webpage': '모바일 화면까지 확인해요',
-  'marketing-copy': '없는 사실은 지어내지 않아요',
-  presentation: '한 장에 한 메시지만 담아요',
-};
+const upcomingFeatures = [
+  { name: '새로운 펫', silhouette: 'M93 110C70 107 55 89 64 69c7-16 30-18 46-3 13-11 29-16 49-16 22 0 39 6 53 19 16-15 37-15 46 0 11 20-5 44-30 49 3 13-1 25-10 34 5 11 11 20 25 21 13 1 17-13 27-9 14 5 1 28-14 34-15 6-32 3-47-5-12 10-29 12-47 8-15 5-36 3-49-4-18 2-32-5-32-18 0-12 10-27 24-36-9-8-14-21-12-33Z' },
+];
+
+function UpcomingPetFeatures() {
+  return <section className="pet-upcoming" aria-labelledby="pet-upcoming-title" data-agent-id="pet-selection.upcoming">
+    <h2 id="pet-upcoming-title">추가 펫 미리보기</h2>
+    <ul>{upcomingFeatures.map(({ name, silhouette }) =>
+      <li key={name}>
+        <svg viewBox="0 0 320 236" aria-hidden="true" focusable="false">
+          <path d={silhouette} fill="currentColor" />
+          <text x="160" y="150" textAnchor="middle">?</text>
+        </svg>
+        <div><strong>{name}</strong><small>준비 중</small></div>
+      </li>
+    )}</ul>
+  </section>;
+}
 
 export function PetWorkspace({ view, navigationRevision = 0, active, category, onCategory, links, disconnected, legacy, pets, favorites, onFavorite, onSelect, onSaved, onNewTask, onBrowse, error, jobs = [] }: {
   view: PetWorkspaceView; active: boolean; category: 'all' | 'daily' | 'work'; onCategory: (value: 'all' | 'daily' | 'work') => void;
@@ -36,8 +45,12 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
   onFavorite: (id: string) => void; onSelect: (entry: PetCatalogEntry, request?: string) => void; onSaved: (pet: SavedPet) => void; onNewTask: (link: PetLink) => void; onBrowse: () => void; error: string;
   navigationRevision?: number; jobs?: PetJob[];
 }) {
-  const [shelfTab, setShelfTab] = useState<'all' | 'saved'>(view === 'saved' ? 'saved' : 'all');
-  useEffect(() => { if (view === 'saved') setShelfTab('saved'); }, [view, navigationRevision]);
+  const [shelfTab, setShelfTab] = useState<'all' | 'skills' | 'saved'>(view === 'saved' ? 'saved' : 'all');
+  const [ideasOpen, setIdeasOpen] = useState(false);
+  const [customScreen, setCustomScreen] = useState<PetCustomScreen | null>(null);
+  // A finished run or job changes coins and counts; reload the decoration state when one does.
+  const custom = usePetCustom([...links.map(link => link.run?.state ?? ''), ...jobs.map(job => job.state)].join());
+  useEffect(() => { if (view === 'saved') setShelfTab('saved'); setCustomScreen(null); }, [view, navigationRevision]);
   const favoriteEntries = favorites.map(id => ({ id, entry: allPetCatalog.find(entry => id === `template:${entry.id}`), pet: pets.find(pet => id === `saved:${pet.id}`) }));
   // The detail screen with the start button lives in UiPetStudio, so every entry point shares it.
   const choose = (entry: PetCatalogEntry) => onSelect(entry);
@@ -60,15 +73,55 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
         return items.length ? [<h2 id={`activity-${group}`} key={group}>{label}<span>{items.length}</span></h2>, ...items.map(link => liveCard(link))] : [];
       })}</section> : jobs.length > 0 ? null : <div className="workspace-empty"><p>아직 맡긴 일이 없어요.</p><button className="text-button" onClick={onBrowse}>펫 고르기 →</button></div>}{legacy}
     </>}
-    {catalogVisible && <>
-        <header className="workspace-heading"><h1>펫 고르기</h1><div className="workspace-shelf-tabs" data-agent-id="pet-selection.shelf" role="group" aria-label="펫 보관함"><button aria-pressed={shelfTab === 'all'} onClick={() => setShelfTab('all')}>전체 펫</button><button aria-pressed={shelfTab === 'saved'} onClick={() => setShelfTab('saved')}>내 펫</button></div></header>
-        {shelfTab === 'saved' ? <>
+    {catalogVisible && shelfTab === 'saved' && customScreen && custom.view && <PetCustomPage screen={customScreen} custom={custom} onNavigate={setCustomScreen} />}
+    {catalogVisible && !(shelfTab === 'saved' && customScreen && custom.view) && <>
+        <header className="workspace-heading">
+          <h1>펫 고르기</h1>
+          <div className="workspace-shelf-tabs" data-agent-id="pet-selection.shelf" role="group" aria-label="펫 보관함">
+            <button aria-pressed={shelfTab === 'all'} onClick={() => setShelfTab('all')}>펫 둘러보기</button>
+            <button aria-pressed={shelfTab === 'skills'} onClick={() => setShelfTab('skills')}>스킬·도구</button>
+            <button aria-pressed={shelfTab === 'saved'} onClick={() => setShelfTab('saved')}>내 펫</button>
+          </div>
+        </header>
+        {shelfTab === 'skills' ? <ResearchSkills links={disconnected ? [] : links} /> : shelfTab === 'saved' ? <>
+          <PetCustomButton custom={custom} onOpen={() => setCustomScreen('hub')} />
           <section className="pet-favorites workspace-favorites" aria-label="즐겨찾는 펫"><h2>즐겨찾기</h2>{favoriteEntries.length ? shelf(favoriteEntries, 'favorites') : <div className="workspace-empty"><p>마음에 드는 펫에 ☆를 눌러보세요.</p><button className="text-button" onClick={() => setShelfTab('all')}>펫 둘러보기 →</button></div>}</section>
           <section className="workspace-saved"><h2>저장한 구성</h2>{pets.length ? shelf(pets.map(pet => ({ id: `saved:${pet.id}`, pet, entry: undefined })), 'saved') : <p className="workspace-note">저장한 펫이 여기에 보여요.</p>}</section>
-        </> : <><section className="workspace-library" aria-label="할 일 고르기">
-          <div className="workspace-library-heading"><div className="pet-category-tabs" data-agent-id="pet-selection.categories" role="group" aria-label="할 일 분류">{(['all', 'daily', 'work'] as const).map(id => <button key={id} aria-label={categoryNames[id]} aria-pressed={category === id} onClick={() => onCategory(id)}>{categoryNames[id]}</button>)}</div></div>
-          <div className="workspace-role-grid">{petCatalog.filter(entry => category === 'all' || entry.category === category).map((entry, order) => <article className="workspace-role-card" key={entry.id} data-role={entry.id} data-agent-id={`pet-selection.role.${entry.id}`}><FavoriteButton selected={favorites.includes(`template:${entry.id}`)} label={`${entry.name} 즐겨찾기`} onClick={() => onFavorite(`template:${entry.id}`)} /><button className="workspace-role-select" data-agent-id={`pet-selection.role.${entry.id}.choose`} aria-label={`${entry.name} 펫 선택`} onClick={() => choose(entry)}><TaskPetArt entry={entry} small /><span className="workspace-role-text"><h3>{entry.name}</h3>{rolePromises[entry.id] && <span className="workspace-role-promise"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" /><path d="M4.6 8.3 7 10.6l4.4-4.9" /></svg>{rolePromises[entry.id]}</span>}<span className="workspace-role-action">살펴보기 <span aria-hidden="true">↗</span></span></span><PetCardThumb entry={entry} order={order} /></button></article>)}</div>
-        </section><SkillHub /><PromptIdeaLibrary active={active} onSelect={onSelect} /></>}
+        </> : <>
+          <section className="workspace-library" aria-label="할 일 고르기">
+            <div className="workspace-library-heading">
+              <div className="pet-category-tabs" data-agent-id="pet-selection.categories" role="group" aria-label="할 일 분류">
+                {(['all', 'daily', 'work'] as const).map(id => <button key={id} aria-pressed={category === id} onClick={() => onCategory(id)}>{categoryNames[id]}</button>)}
+              </div>
+            </div>
+            <div className="workspace-role-grid">
+              {petCatalog.filter(entry => category === 'all' || entry.category === category).map(entry => (
+                <article className="workspace-role-card" key={entry.id} data-role={entry.id} data-agent-id={`pet-selection.role.${entry.id}`}>
+                  <FavoriteButton selected={favorites.includes(`template:${entry.id}`)} label={`${entry.name} 즐겨찾기`} onClick={() => onFavorite(`template:${entry.id}`)} />
+                  <button className="workspace-role-select" data-agent-id={`pet-selection.role.${entry.id}.choose`} aria-label={`${entry.name} 펫 선택`} onClick={() => choose(entry)}>
+                    <span className="workspace-role-identity">
+                      <span className="workspace-pet-portrait">
+                        <TaskPetArt entry={entry} interactive={false} />
+                      </span>
+                      <span className="workspace-role-text">
+                        <strong>{entry.name} <span aria-hidden="true">→</span></strong>
+                        <span>{entry.summary}</span>
+                      </span>
+                    </span>
+                    <PetCardThumb entry={entry} />
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+          {category === 'all' && <UpcomingPetFeatures />}
+          <section className="workspace-resources" aria-label="더 둘러보기">
+            <details className="pet-disclosure" open={ideasOpen} onToggle={event => setIdeasOpen(event.currentTarget.open)}>
+              <summary>이미지·영상 아이디어</summary>
+              {ideasOpen && <PromptIdeaLibrary active={active} onSelect={onSelect} />}
+            </details>
+          </section>
+        </>}
     </>}
     {error && <p className="error" role="alert">{error}</p>}
   </div>;

@@ -54,32 +54,6 @@ impl Store {
         }
         Ok(())
     }
-    /// `$autopets` from a chat: the pet is used right there. A chat that already has a pet just
-    /// reconnects. Otherwise one pet moves here and its previous chat loses it: a disconnected pet
-    /// first, then the lowest slot. A pet whose work is still running or unconfirmed never moves.
-    /// With no pet linked yet nothing changes (the first pet request connects one, as before).
-    pub(crate) fn summon_pet_link(&mut self, target: Target) -> Result<Option<(Link, bool)>, String> {
-        target.validate()?;
-        if let Some(mut link) = self.pet_links.get(&target.key()).cloned() {
-            if !link.target.matches(&target) { return Err("pet-target-mismatch".into()); }
-            if link.connected { return Ok(Some((link, false))); }
-            link.connected = true;
-            return self.save_link(link).map(|link| Some((link, false)));
-        }
-        let mut movable: Vec<Link> = self.pet_links.values().filter(|l| !l.run.as_ref().is_some_and(Run::unresolved)).cloned().collect();
-        movable.sort_by_key(|l| (l.connected, l.slot));
-        let Some(mut link) = movable.into_iter().next() else { return Ok(None) };
-        let previous = link.target.key();
-        link.target = target; link.connected = true; link.revision += 1; link.run = None;
-        let value = serde_json::to_string(&link).map_err(|e| e.to_string())?;
-        let tx = self.db.unchecked_transaction().map_err(super::sqlite::db_err)?;
-        tx.execute("DELETE FROM explicit_pet_links_v1 WHERE identity=?1", [&previous]).map_err(super::sqlite::db_err)?;
-        tx.execute("INSERT INTO explicit_pet_links_v1(identity,value) VALUES(?1,?2)", params![link.target.key(), value]).map_err(super::sqlite::db_err)?;
-        tx.commit().map_err(super::sqlite::db_err)?;
-        self.pet_links.remove(&previous);
-        self.pet_links.insert(link.target.key(), link.clone());
-        Ok(Some((link, true)))
-    }
     pub fn pet_link_request(&mut self, request: Request) -> Result<Option<Link>, String> {
         let target = match &request { Request::Read{target} | Request::Connect{target} | Request::Settings{target,..} | Request::ApplyPet{target,..} | Request::Enable{target,..} | Request::Disconnect{target,..} | Request::CloseTracking{target,..} | Request::Prepare{target,..} | Request::Report{target,..} => target };
         target.validate()?;
@@ -99,6 +73,7 @@ impl Store {
         let expected = match &request { Request::Settings{expected_revision,..} | Request::ApplyPet{expected_revision,..} | Request::Enable{expected_revision,..} | Request::Disconnect{expected_revision,..} | Request::CloseTracking{expected_revision,..} | Request::Prepare{expected_revision,..} | Request::Report{expected_revision,..} => *expected_revision, _=>unreachable!() };
         if link.revision != expected { return Err("pet-revision-changed".into()); }
         let mut reservation: Option<String> = None;
+        let mut finished: Option<(bool, Option<String>)> = None;
         match request {
             Request::Settings{profile,..} => {
                 if link.run.as_ref().is_some_and(Run::unresolved) { return Err("pet-run-active-or-unresolved".into()); }
@@ -145,9 +120,12 @@ impl Store {
             },
             Request::Report{request_id,receipt,..} => {
                 if !link.connected { return Err("pet-disconnected".into()); }
+                let pet_id=super::pet_custom::link_pet_id(&link);
                 let run=link.run.as_mut().ok_or("pet-run-not-found")?;
                 if run.id!=request_id { return Err("pet-run-mismatch".into()); }
                 if run.tracking_closed { return Err("pet-run-closed".into()); }
+                let was_complete=run.state==RunState::Complete;
+                finished=Some((was_complete,pet_id));
                 match receipt {
                     Receipt::Spawned{agent_path} => {
                         if !agent_path.starts_with("/root/") || agent_path.len()>512 || agent_path.split('/').skip(2).any(|s| s.is_empty() || !s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b==b'_')) {
@@ -205,6 +183,10 @@ impl Store {
             self.pet_links.insert(link.target.key(),link.clone());
             return Ok(Some(link));
         }
-        self.save_link(link).map(Some)
+        // A run that just became complete is one finished task for pet coins and evolution.
+        let newly_finished = match finished { Some((false, pet)) if link.run.as_ref().is_some_and(|run| run.state==RunState::Complete) => Some(pet), _ => None };
+        let saved = self.save_link(link)?;
+        if let Some(pet) = newly_finished { self.record_pet_finished(pet); }
+        Ok(Some(saved))
     }
 }

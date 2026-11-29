@@ -46,6 +46,10 @@ test('installer resources work detached from checkout and contain no installer o
   assert.ok(manifest.files.some(file => file.path === 'runtime/LICENSE'));
   assert.ok(manifest.files.some(file => file.path === 'LICENSE'));
   assert.ok(manifest.files.some(file => file.path === 'packages/guidance/vendor/baoyu-infographic/LICENSE'));
+  const interviews = 'packages/guidance/vendor/anthropic-product-management/';
+  assert.ok(manifest.files.some(file => file.path === interviews + 'skills/synthesize-research/SKILL.md' &&
+    file.sha256 === 'ae98c11102545c911a1ea5d8527be0e08a3db8e53327f2865f0db19bbb2d7e9c'));
+  for (const name of ['LICENSE', 'CONNECTORS.md']) assert.ok(manifest.files.some(file => file.path === interviews + name));
   assert.ok(manifest.files.some(file => file.path === 'integrations/codex/assistance/artifact.mjs'));
   assert.ok(manifest.files.some(file => file.path === 'integrations/codex/skills/autopets-intro/SKILL.md'));
   assert.ok(manifest.files.some(file => file.path === 'integrations/codex/skills/frontend-design/LICENSE.txt'));
@@ -64,7 +68,9 @@ test('installer resources work detached from checkout and contain no installer o
   const pet = await import(pathToFileURL(path.join(f.report.connector, 'integrations/codex/skills/autopets/scripts/pet.mjs')).href);
   assert.equal(typeof pet.runPet, 'function');
   const resolver = await import(pathToFileURL(path.join(f.report.connector, 'integrations/codex/runtime/pet-skills.mjs')).href);
-  assert.deepEqual(await resolver.validateBundledSkillPins(), { current: 10, preserved: 10 });
+  const pins = JSON.parse(await fs.readFile(path.join(f.report.connector, 'integrations/codex/skills/versions/skill-pins.json'), 'utf8'));
+  const registry = JSON.parse(await fs.readFile(path.join(f.report.connector, 'integrations/codex/skills/skill-sources.json'), 'utf8'));
+  assert.deepEqual(await resolver.validateBundledSkillPins(), { current: registry.skills.length, preserved: pins.skills.length });
   const bundled = await resolver.resolvePetSkills({ skills: [{ id:'frontend-design',version:'41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f' }],features:{figmaDesign:true} });
   assert.equal(bundled.length,2);
   const catalog = JSON.parse(await fs.readFile(path.join(f.report.connector, 'packages/contracts/data/pet-catalog.json'), 'utf8'));
