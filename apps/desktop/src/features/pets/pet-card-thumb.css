@@ -90,3 +90,7 @@
   .role-result-preview .sample-day-caption { font-size: 9px; }
   .role-result-preview .report-mini-pages small { font-size: 6px; }
 }
+
+@container (min-width: 460px) {
+  .role-result-preview .sample-travel-plan .sample-stop-place small { display: block; font-size: clamp(10px, 2.3cqi, 12px); }
+}
