@@ -32,3 +32,61 @@
 .role-result-preview .cafe-print img { max-height: none; }
 .role-result-preview .web-example { overflow: hidden; }
 .role-result-preview .web-frame { height: 100%; }
+
+/* Compact cards keep the common 16:10 crop; individual slides retain their 16:9 canvas. */
+.role-result-preview.designed-result .result-thumbnail { display: grid; aspect-ratio: 16 / 10; }
+.role-result-preview .sample-output {
+  --sample-padding: clamp(9px, 3.8cqi, 24px);
+  --sample-gap: clamp(6px, 2.1cqi, 16px);
+  --sample-travel-height: 0px;
+}
+.role-result-preview .result-sample-art { min-height: 0; height: 100%; align-content: center; }
+.role-result-preview .sample-title { font-size: clamp(14px, 4.6cqi, 32px); }
+.role-result-preview .sample-meta { font-size: clamp(9px, 2.8cqi, 12px); }
+.role-result-preview .sample-day-plan { gap: clamp(8px, 3cqi, 22px); }
+.role-result-preview .sample-first-task { padding: clamp(8px, 3cqi, 18px); }
+.role-result-preview .sample-first-task strong { font-size: clamp(13px, 4.2cqi, 23px); }
+.role-result-preview .sample-first-task small { font-size: clamp(9px, 2.5cqi, 12px); }
+.role-result-preview .sample-focus-time { margin-top: .8cqi; font-size: clamp(24px, 7.5cqi, 51px); }
+.role-result-preview .sample-next-tasks > span { gap: 1cqi; padding: clamp(3px, 1.4cqi, 8px) 0; }
+.role-result-preview .sample-next-tasks :is(small, time) { font-size: clamp(8px, 2.5cqi, 12px); }
+.role-result-preview .sample-next-tasks strong { font-size: clamp(10px, 3.5cqi, 17px); }
+.role-result-preview .sample-day-footer { gap: 3px; }
+.role-result-preview .sample-travel-plan [data-sample-view=full] { align-content: stretch; grid-template-rows: minmax(0, 1fr) auto; gap: 2.2cqi; }
+.role-result-preview .sample-travel-cover { min-height: 0; }
+.role-result-preview .sample-travel-cover .sample-title { font-size: clamp(19px, 7cqi, 44px); }
+.role-result-preview .sample-route { padding-bottom: clamp(8px, 2.5cqi, 13px); }
+.role-result-preview .sample-stop { gap: clamp(10px, 3.3cqi, 17px); }
+.role-result-preview .sample-stop-time { font-size: clamp(9px, 2.8cqi, 12px); }
+.role-result-preview .sample-stop-place strong { font-size: clamp(11px, 3.8cqi, 19px); }
+.role-result-preview .sample-stop::after { top: clamp(17px, 5.5cqi, 26px); }
+.role-result-preview .sample-stop-time::after { top: clamp(14px, 5.5cqi, 23px); }
+.role-result-preview .sample-study-helper .sample-definition { font-size: clamp(12px, 3.6cqi, 22px); }
+.role-result-preview .sample-study-pair > span { padding: clamp(6px, 2.5cqi, 16px); gap: 2cqi; flex-direction: row; align-items: center; }
+.role-result-preview .sample-study-pair strong { font-size: clamp(10px, 3.5cqi, 19px); }
+.role-result-preview .sample-study-pair small { font-size: clamp(8px, 2.5cqi, 12px); }
+.role-result-preview :is(.sample-book, .sample-film) { width: clamp(17px, 7cqi, 40px); }
+.role-result-preview .sample-study-helper .sample-summary { display: grid; gap: 1px; padding: clamp(4px, 1.6cqi, 10px) 2cqi; font-size: clamp(9px, 2.7cqi, 14px); line-height: 1.35; }
+.role-result-preview .sample-study-helper .sample-summary b { font-size: clamp(8px, 2.3cqi, 12px); }
+.role-result-preview .sample-review-helper .sample-review-score { display: none; }
+.role-result-preview .sample-review-helper .sample-review-again { display: grid; gap: clamp(3px, 1.1cqi, 7px); }
+.role-result-preview .sample-review-again small { font-size: clamp(9px, 2.6cqi, 12px); }
+.role-result-preview .sample-review-again > span { gap: 1.4cqi; padding: clamp(4px, 1.5cqi, 9px) 2cqi; border-radius: 7px; font-size: clamp(10px, 3cqi, 14px); line-height: 1.3; }
+.role-result-preview .sample-review-again b { width: clamp(15px, 4.3cqi, 22px); height: clamp(15px, 4.3cqi, 22px); font-size: clamp(8px, 2.4cqi, 12px); }
+.role-result-preview .sample-review-track { padding: 2px 0 0; }
+.role-result-preview .sample-review-track > span { padding-top: clamp(15px, 4.5cqi, 24px); gap: 1px; }
+.role-result-preview .sample-review-track strong { font-size: clamp(10px, 3.3cqi, 18px); }
+.role-result-preview .sample-review-track small { font-size: clamp(8px, 2.4cqi, 12px); }
+.role-result-preview .sample-review-track i { width: 12px; height: 12px; }
+.role-result-preview .sample-review-track > span::before { top: 5px; }
+.role-result-preview .sample-review-track [data-step="next"] i { border-width: 4px; box-shadow: 0 0 0 2px rgb(49 94 73 / 18%); }
+.role-result-preview .web-frame { height: auto; }
+.role-result-preview .report-deck { grid-template-columns: minmax(0, .23fr) minmax(0, 1fr); height: 100%; gap: 2cqi; }
+.role-result-preview .report-deck .report-slide { aspect-ratio: 16 / 9; height: auto; }
+@container (max-width: 340px) {
+  .role-result-preview .sample-review-helper .sample-review-again > span { font-size: 10px; }
+  .role-result-preview .sample-review-track small { display: none; }
+  .role-result-preview .sample-study-helper .sample-summary { font-size: 9px; }
+  .role-result-preview .sample-day-caption { font-size: 9px; }
+  .role-result-preview .report-mini-pages small { font-size: 6px; }
+}
