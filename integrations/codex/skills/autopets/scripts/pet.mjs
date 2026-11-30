@@ -14,6 +14,7 @@ import { openInstalledPetApp } from '../../../bootstrap/start.mjs';
 import { resolvePetSkills, petSkillInstruction } from '../../../runtime/pet-skills.mjs';
 import { recipeStart, RECIPE_ID, RECIPES } from '../../../../../packages/contracts/recipes.mjs';
 
+const REVIEW_RESULT_FORMAT = '복습 도우미 하위 작업의 결과는 앱 저장용 JSON이다. JSON·코드 블록을 채팅에 그대로 붙이지 않는다. questions를 한 메시지에 문제마다 "**1.** 질문", 그 아래 보기를 "- ① …"부터 "- ④ …"까지 한 줄씩 쓰고 문제 사이는 빈 줄로 띄운다. 정답·해설·topic은 채점 전에 보이지 않는다. note가 있으면 문제 아래 한 줄로만 전한다. 맨 끝에 "답을 번호로 한 줄에 보내 주세요(예: 2, 2, 1, 4). 모르는 문제는 건너뛰어도 돼요."를 쓴다. questions가 비었거나 형식이 틀리면, 채점·저장 방법은 references/review-helper.md를 따른다. 쉽게 설명 결과는 짧은 문단과 목록으로 보여준다.';
 const reviewBatch = v => typeof v === 'string' && /^[0-9a-f]{8}$/u.test(v);
 const uuid = v => typeof v === 'string' && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/iu.test(v);
 export function parsePetArgs(args) {
@@ -97,7 +98,10 @@ export async function runPet(args,env=process.env,deps={}) {
     return reread;
   };
   // The questions for the chosen recipe travel with the applied pet, so the chat needs no second lookup.
-  const withRecipe=result=>o.recipe?{...result,recipe:recipeStart(o.recipe,result.link?.template,{home:env.USERPROFILE??os.homedir(),now:deps.now?.()})}:result;
+  // 복습 도우미: its child returns app-storage JSON. Tell the parent, at connect and right before the spawn,
+  // to show it as readable questions instead of pasting the JSON into the chat.
+  const withReviewFormat=result=>result?.link?.template?.id==='review-helper'?{...result,resultFormat:REVIEW_RESULT_FORMAT}:result;
+  const withRecipe=result=>withReviewFormat(o.recipe?{...result,recipe:recipeStart(o.recipe,result.link?.template,{home:env.USERPROFILE??os.homedir(),now:deps.now?.()})}:result);
   if(o.operation==='connect') {
     const saved=verify(await call({operation:'connect',target}));
     const reread=verify(await call({operation:'read',target}));
@@ -128,7 +132,7 @@ export async function runPet(args,env=process.env,deps={}) {
     // Existing reservations, even after a lost response, must not cause another spawn.
     const skillReader={executable:process.execPath,script:fileURLToPath(new URL('./read-skill.mjs',import.meta.url)),
       reads:skills.map(({id,version})=>['--id',id,'--version',version])};
-    return {...result,dispatchAllowed:result.dispatchAllowed===true,requestId,taskName:`autopets_${requestId.replaceAll('-','')}`,requestedModel:selected.model,requestedEffort:selected.effort,instruction,skillPath:skills[0].path,skills,skillReader};
+    return withReviewFormat({...result,dispatchAllowed:result.dispatchAllowed===true,requestId,taskName:`autopets_${requestId.replaceAll('-','')}`,requestedModel:selected.model,requestedEffort:selected.effort,instruction,skillPath:skills[0].path,skills,skillReader});
   }
   if(['enable','disable','disconnect'].includes(o.operation)) return verify(await call({operation:o.operation==='disconnect'?'disconnect':'enable',target,expectedRevision,...(o.operation==='disconnect'?{}:{enabled:o.operation==='enable'})}));
   const requestId=o.requestId??(o.operation==='recover'?current.link.run?.id:undefined);

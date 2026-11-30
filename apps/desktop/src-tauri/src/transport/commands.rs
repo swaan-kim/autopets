@@ -26,10 +26,18 @@ pub(crate) fn open_pet_task(
 ) -> Result<crate::platform::task_return::DispatchReceipt, String> {
     let uri = {
         let state = store.lock().map_err(|_| "상태를 읽을 수 없습니다.")?;
-        crate::platform::task_return::pet_task_uri(&state, &target, expected_revision)?
+        let uri = crate::platform::task_return::pet_task_uri(&state, &target, expected_revision)?;
+        // "다시 연결": a disconnected pet's chat opens with the reconnect request typed in its
+        // composer. Nothing is sent; the user presses send and the AutoPets skill reconnects.
+        if state.pet_links.get(&target.key()).is_some_and(|link| !link.connected) {
+            crate::platform::pet_preferences::codex_chat_uri(&target.thread_id, &target.cwd, RECONNECT_PROMPT)?
+        } else { uri }
     };
     crate::platform::task_return::dispatch(&target.thread_id, &uri)
 }
+
+/// Typed into a disconnected pet's chat by "다시 연결" (the skill treats it like "펫 상태 확인").
+pub(crate) const RECONNECT_PROMPT: &str = "펫 연결 확인";
 
 /// "Codex에서 확인하기" on a Codex attention notice: asks Windows to show that exact chat
 /// (`codex://threads/<id>`, the link Codex Desktop itself uses). The receipt never claims that

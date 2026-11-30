@@ -98,12 +98,12 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
   await card.getByRole('button', { name: '결과 보러 가기', exact: true }).waitFor();
   await card.locator('[data-motion="celebrate"]').waitFor();
   assert.equal(await profile.isEnabled(), true);
-  await showRun('unknown', 'careful', '실행 상태 확인 필요');
+  await showRun('unknown', 'careful', '상태를 확인하지 못했어요');
   await card.getByText('Codex에서 “펫 상태 확인”을 보내 현재 작업을 확인해 주세요.', { exact: true }).waitFor();
   await card.locator('[data-motion="angry"]').waitFor();
   assert.equal(await card.getByText('완료', { exact: true }).count(), 0);
   assert.equal(await profile.isDisabled(), true);
-  await showRun('failed', 'careful', '작업 확인 실패');
+  await showRun('failed', 'careful', '문제가 생겼어요');
   await card.getByText('Codex에서 “펫 상태 확인”을 보내 현재 작업을 확인해 주세요.', { exact: true }).waitFor();
   assert.equal(await card.getByText('완료', { exact: true }).count(), 0);
   await showRun('returned', 'careful', '결과 확인');
@@ -117,8 +117,8 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
   await card.getByRole('button', { name: '계속 추적', exact: true }).click();
   assert.equal(await page.evaluate(() => window.__uiTest.calls.some(call => call.name === 'close_pet_tracking')), false);
   await card.getByRole('button', { name: '추적 정리', exact: true }).click();
-  await card.getByRole('button', { name: '이 작업 추적 종료', exact: true }).click();
-  await card.getByText('추적 종료', { exact: true }).waitFor();
+  await card.getByRole('button', { name: '이 작업 그만 지켜보기', exact: true }).click();
+  await card.getByText('지켜보기를 멈췄어요', { exact: true }).waitFor();
   assert.equal(await profile.isEnabled(), true);
   await showRun('waiting', 'plan', '계획 확인 필요');
   await card.locator('.explicit-settings summary').click();
@@ -134,7 +134,7 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
   const popup = overlay.locator('.pet-popup');
   await overlay.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '채팅 열기');
   // The native window expands asynchronously, after the popup receives keyboard focus.
-  await overlay.setViewportSize({ width: 328, height: 500 });
+  await overlay.setViewportSize({ width: 328, height: 620 });
   const opened = await overlay.evaluate(() => ({
     headingTop: document.querySelector('.pet-popup-head').getBoundingClientRect().top,
     scrollTop: document.querySelector('.quick-card-stack').scrollTop,
@@ -195,7 +195,7 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
     return { label: button.getAttribute('aria-label'), visible: buttonBox.top >= panel.top - 1 && buttonBox.bottom <= panel.bottom + 1 };
   });
   assert.deepEqual(shortFocus, { label: '작업 방식 바꾸기', visible: true }, 'the last action can be reached with Tab and stays in view');
-  await overlay.setViewportSize({ width: 328, height: 500 });
+  await overlay.setViewportSize({ width: 328, height: 620 });
 
   // "바꾸기" turns the line into the three choices; choosing one saves it and folds the line again.
   await popup.locator('.pet-popup-profile strong').getByText('가볍게', { exact: true }).waitFor();
@@ -267,7 +267,7 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
   await popup.waitFor({ state: 'detached' });
   await petButton.click(); await popup.waitFor();
 
-  // A lost connection: amber dot, plain words, and "다시 연결" only opens the chat.
+  // A lost connection: amber dot, plain words, and "다시 연결" opens the chat with "펫 연결 확인" typed in (the app sends nothing).
   await overlay.evaluate(() => {
     window.__uiTest.state.petLinks[0].connected = false;
     window.__uiTest.emitEvent('autopets://snapshot', structuredClone(window.__uiTest.state));
@@ -277,7 +277,7 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
   await popup.locator('.pet-popup-guide.lost').getByText('채팅을 열어 펫 상태를 다시 확인해요.', { exact: true }).waitFor();
   if (shots) await popup.screenshot({ path: path.join(shots, 'pet-popup-lost.png') });
   await popup.getByRole('button', { name: '다시 연결', exact: true }).click();
-  await popup.getByText('채팅에 ‘펫 상태 확인’을 보내 주세요.', { exact: true }).waitFor();
+  await popup.getByText('채팅에 적힌 ‘펫 연결 확인’을 보내 주세요.', { exact: true }).waitFor();
   assert.deepEqual(await overlay.evaluate(() => window.__uiTest.calls.filter(call => call.name === 'open_pet_task').map(call => call.args)), [
     { target: value.petLinks[0].target, expectedRevision: await overlay.evaluate(() => window.__uiTest.state.petLinks[0].revision) },
   ]);

@@ -43,13 +43,13 @@ export function PetPopup({ link, disconnected = false, onHide, review = NO_REVIE
   const taskFolder = link.target.cwd.split(/[\\/]/).filter(Boolean).pop() || link.target.cwd;
   const heading = chatTitle(titles, link.target.threadId) ?? taskFolder;
   const rawStatus = explicitPetStatus(link, disconnected);
-  const status = rawStatus === '연결 확인 필요' ? '연결이 끊겼어요' : rawStatus;
+  const status = rawStatus;
   const returnLabel = lost ? '다시 연결' : shortReturn[petTaskReturnLabel(link, disconnected)] ?? '채팅 열기';
   const profileLocked = action.busy || disconnected || unresolved;
 
   // Only states where the user has something to do get a line; the rest stay quiet.
   const guide = lost
-    ? back.opened ? '채팅에 ‘펫 상태 확인’을 보내 주세요.' : '채팅을 열어 펫 상태를 다시 확인해요.'
+    ? back.opened ? '채팅에 적힌 ‘펫 연결 확인’을 보내 주세요.' : '채팅을 열어 펫 상태를 다시 확인해요.'
     : link.run?.trackingClosed ? ''
     : !link.enabled ? '새 일을 맡기려면 내 작업에서 도움을 켜 주세요.'
     : state === 'waiting' ? '계획을 보고, 괜찮으면 ‘그대로 구현해줘’라고 보내세요.'
@@ -92,7 +92,7 @@ export function PetPopup({ link, disconnected = false, onHide, review = NO_REVIE
     {returnNotice && <p className="pet-popup-notice" role={back.failed ? 'alert' : 'status'}>{returnNotice}</p>}
     {(!back.supported || back.failed) && <div className="pet-popup-fallback">
       {!back.supported && <p>지금은 앱에서 바로 열 수 없어요. Codex에서 같은 작업을 찾아주세요.</p>}
-      <button className="pet-popup-text" onClick={() => void back.copy()}>작업 ID 복사</button>
+      <button className="pet-popup-text" onClick={() => void back.copy()}>작업 번호 복사</button>
       {back.copyNotice && <p role="status">{back.copyNotice}</p>}
     </div>}
     {confirmQuit

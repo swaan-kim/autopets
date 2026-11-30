@@ -59,7 +59,7 @@ exports.runPetCustomChecks = async ({ newPage, mockBridge, fixture, origin, scre
   // ③ Decorate · my items
   await decorateCard.click();
   const decorate = page.locator('.pet-custom-page[data-screen="decorate"]');
-  await decorate.getByText('누르면 바로 입어요', { exact: true }).waitFor();
+  await decorate.getByText('누르면 입고, 다시 누르면 벗어요', { exact: true }).waitFor();
   const item = id => decorate.locator(`[data-agent-id="pet-selection.custom.item.${id}"]`);
   assert.equal(await item('ribbon').getAttribute('aria-pressed'), 'true');
   await item('ribbon').getByText('착용 중', { exact: true }).waitFor();
@@ -83,6 +83,7 @@ exports.runPetCustomChecks = async ({ newPage, mockBridge, fixture, origin, scre
   await item('crown').click();
   assert.equal(await item('crown').locator('.pet-custom-price').evaluate(element => element.classList.contains('is-short')), true);
   assert.equal(await decorate.locator('[data-agent-id="pet-selection.custom.buy"]').isDisabled(), true, 'not enough coins disables buying');
+  assert.equal(await decorate.locator('[data-agent-id="pet-selection.custom.short"]').textContent(), '코인 120개가 더 필요해요작업 12번을 끝내면 모여요', 'says how many coins are missing and how to earn them');
   await decorate.getByText('도전으로만 받아요', { exact: true }).waitFor();
   assert.equal(await decorate.locator('[data-agent-id="pet-selection.custom.challenges"] li').count(), 5);
   await decorate.getByText('작업을 끝낼 때마다 모여요', { exact: false }).waitFor();
@@ -121,6 +122,29 @@ exports.runPetCustomChecks = async ({ newPage, mockBridge, fixture, origin, scre
   assert.equal(await item('sprout').getAttribute('aria-pressed'), 'true');
   assert.equal(await item('glasses').getAttribute('aria-pressed'), 'true');
   checks.push('same-slot items replace each other and stay worn after a reload');
+
+  // The same items show on the home pet and on the desktop pet, not only on these screens.
+  await page.locator('.app-header').getByRole('button', { name: 'AutoPets 홈으로', exact: true }).click();
+  const homePet = page.locator('.pet-home-greeting .companion-wear');
+  await homePet.locator('[data-item="sprout"]').waitFor();
+  assert.equal(await homePet.locator('[data-item="glasses"]').count(), 1, 'the home pet wears what was bought');
+  assert.equal(await homePet.getAttribute('data-show'), 'true');
+  await shot(page, 'pet-custom-5-home.png');
+  const saved = await page.evaluate(() => structuredClone(window.__uiTest.petCustom));
   await page.close();
+  const overlay = await newPage({ width: 420, height: 420 });
+  await mockBridge(overlay, { ...structuredClone(fixture), sessions: [], slots: [{ index: 0, sessionId: null }], petLinks: [] });
+  await overlay.addInitScript(custom => { window.__uiTest.petCustom = custom; }, saved);
+  await overlay.goto(`${origin}/?pet=0`);
+  const worn = overlay.locator('.companion-wear');
+  await worn.locator('[data-item="sprout"]').waitFor();
+  assert.equal(await worn.locator('[data-item]').count(), 2, 'the desktop pet wears the same two items; a background is not drawn there');
+  // Another window changed the outfit: this one reads it again without a restart.
+  await overlay.evaluate(() => { window.__uiTest.petCustom.worn = { neck: 'scarf' }; window.dispatchEvent(new StorageEvent('storage', { key: 'autopets:pet-worn-changed' })); });
+  await worn.locator('[data-item="scarf"]').waitFor();
+  assert.equal(await worn.locator('[data-item="sprout"]').count(), 0);
+  await shot(overlay, 'pet-custom-6-desktop-pet.png');
+  checks.push('the home pet and the desktop pet wear the saved items and follow a change made in another window');
+  await overlay.close();
   return screenshots;
 };

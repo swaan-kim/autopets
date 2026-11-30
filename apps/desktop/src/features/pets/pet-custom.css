@@ -13,8 +13,12 @@
 .pet-dressed.is-silhouette .pet-dressed-body { filter: brightness(0); opacity: .14; }
 .pet-dressed-background { position: absolute; left: -8%; top: -4%; width: 116%; height: 116%; }
 /* On the pet the lenses are see-through so the eyes still show; the shop icon keeps its white lenses. */
-.pet-dressed-item[data-item=glasses] circle { fill-opacity: .2; }
+.pet-dressed-item[data-item=glasses] circle { fill-opacity: .1; }
+/* Items alone, over any pet box (the dressed still pet here, the moving pet in CompanionPet). */
+.pet-wear { position: absolute; inset: 0; display: block; pointer-events: none; }
 .pet-dressed-item { position: absolute; transform: translate(-50%, -50%); display: block; aspect-ratio: 1; pointer-events: none; }
+/* A soft contact shadow, so an item sits on the pet instead of floating over it. */
+.pet-wear .pet-dressed-item svg { filter: drop-shadow(0 .06em .05em rgb(110 72 38 / 28%)); font-size: var(--pet-dressed-size, var(--frame, 64px)); }
 .pet-dressed-item svg { display: block; width: 100%; height: 100%; }
 
 /* Opener on 내 펫 */
@@ -52,6 +56,8 @@
 .pet-custom-trying { font-size: 12px; font-weight: 700; color: var(--custom-accent); }
 .pet-custom-buy { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; min-height: 40px; padding-inline: 18px; }
 .pet-custom-revert { font-size: 12px; min-height: 32px; }
+.pet-custom-short { margin: 2px 0 0; color: var(--custom-short); font-size: 12.5px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.pet-custom-short span { display: block; color: var(--custom-locked-ink); font-weight: 400; }
 .pet-custom-panel h2 { margin: 0 0 12px; font-size: 17px; }
 .pet-custom-panel h3 { margin: 18px 0 10px; font-size: 13px; color: #5f666c; }
 .pet-custom-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -68,7 +74,7 @@
 .pet-custom-slots button[aria-pressed=true] { background: #eef1f3; color: #333d44; border-color: #eef1f3; }
 .pet-custom-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .pet-custom-item { position: relative; width: 100%; min-height: 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 10px 6px; border: 2px solid transparent; border-radius: 16px; background: var(--custom-pet-bg); color: #3d4247; font-size: 12px; }
-.pet-custom-item svg { width: 40px; height: 40px; }
+.pet-custom-item svg { width: 52px; height: 52px; }
 .pet-custom-item.is-worn, .pet-custom-item.is-trying { border-color: var(--custom-accent); }
 .pet-custom-worn { font-size: 11px; font-weight: 700; color: var(--custom-accent); }
 .pet-custom-item.is-shop { background: #fff; border: 2px dashed #d9d6cd; color: #7a8086; }

@@ -203,3 +203,15 @@ test('local index lookup is exact, bounded, read-only, and rejects reused paths'
   update.prepare('INSERT INTO threads VALUES(?,?,?,?,?)').run(turn,file,source,'/root/autopets_fixture',startedAfter);update.close();
   await assert.rejects(resolveDelegatedRecord(options),/not-unique/);
 });
+
+test('review helper: connect and prepare say to show the quiz JSON as readable questions; other pets do not',async()=>{
+  const f=fixture(); await f.run('connect');
+  assert.equal((await f.run('prepare')).resultFormat,undefined);
+  f.edit(link=>{link.run=null; link.template={id:'review-helper',instruction:'Quiz.',skills:[{id:'autopets-review-helper',version:'1.0.0'}]};});
+  const connected=await f.run('connect');
+  assert.match(connected.resultFormat,/JSON·코드 블록을 채팅에 그대로 붙이지 않는다/);
+  const prepared=await f.run('prepare');
+  assert.equal(prepared.resultFormat,connected.resultFormat);
+  assert.ok(prepared.resultFormat.includes('"**1.** 질문"'));
+  assert.ok(prepared.resultFormat.includes('- ①'));
+});

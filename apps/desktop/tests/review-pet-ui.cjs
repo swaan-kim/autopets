@@ -26,6 +26,9 @@ exports.runReviewPetChecks = async ({ newPage, mockBridge, fixture, origin, scre
   await mockBridge(pet, state(reviewTemplate, { due: 2, total: 5, batches: 2, notifiedToday: false })); await pet.goto(`${origin}/?pet=0`);
   const due = pet.locator('[data-agent-id="task-card.review-due"]');
   await due.waitFor();
+  const art = pet.locator('.pet-hit .task-pet-art[data-companion="true"]');
+  await art.waitFor();
+  assert.equal(await art.locator('.pet-origin-badge').count(), 0, 'the desktop pet has no source badge');
   assert.equal((await due.innerText()).replace(/\s+/g, ' ').trim(), '복습할 때예요 2개 시작 나중에');
   assert.equal((await calls(pet, 'mark_review_notice')).length, 1);
   assert.equal(await pet.locator('.pet-review-badge').innerText(), '2');
