@@ -66,9 +66,9 @@ const reviewSteps = [
   { when: '그다음', note: '간격이 점점 늘어요', state: 'far' },
 ];
 const batches = [
-  { name: '기회비용', count: 10, right: 8, when: '내일 2', today: true },
-  { name: '수요와 공급', count: 8, right: 6, when: '3일 뒤', today: false },
-  { name: '한계효용', count: 6, right: 6, when: '5일 뒤', today: false },
+  { name: '기회비용', count: 10, right: 8, when: '내일 2', next: true },
+  { name: '수요와 공급', count: 8, right: 6, when: '내일', next: false },
+  { name: '한계효용', count: 6, right: 6, when: '5일 뒤', next: false },
 ];
 const choices = ['책을 사는 데 쓴 돈', '영화에서 얻었을 즐거움', '책을 읽은 시간', '책과 영화 둘 다'];
 
@@ -174,12 +174,12 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
           {batches.map(batch => <span role="listitem" key={batch.name}>
             <span className="sample-batch-name"><strong>{batch.name}</strong><small>{batch.count}문제 · 지난번 {batch.right}/{batch.count}</small></span>
             <span className="sample-batch-bar" aria-hidden="true"><i style={{ width: `${batch.right / batch.count * 100}%` }} /></span>
-            <em data-today={batch.today || undefined}>{batch.when}</em>
+            <em data-next={batch.next || undefined}>{batch.when}</em>
           </span>)}
         </span>
         <span className="sample-note">복습할 때가 된 묶음부터, 문제를 풀었던 Codex 채팅에서 다시 풀어요.</span>
       </Sample>;
-      return <Sample {...mode} title="틀린 2문제는 내일 다시" meta="경제 개념 · 기회비용">
+      return <Sample {...mode} title="틀린 2문제는 내일 다시" meta="경제 개념 · 기회비용 · 8/10 정답">
         <span className="sample-review-score">
           <span><strong>8<span className="sample-score-total">/10</span></strong>맞힌 문제</span>
           <span data-again=""><strong>2</strong>다시 볼 문제</span>
