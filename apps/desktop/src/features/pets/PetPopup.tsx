@@ -49,7 +49,7 @@ export function PetPopup({ link, disconnected = false, onHide, review = NO_REVIE
 
   // Only states where the user has something to do get a line; the rest stay quiet.
   const guide = lost
-    ? back.opened ? '채팅에 ‘펫 상태 확인’을 보내 주세요.' : '채팅을 열어 펫 상태를 다시 확인해요.'
+    ? back.opened ? '채팅에 적힌 ‘펫 연결 확인’을 보내 주세요.' : '채팅을 열어 펫 상태를 다시 확인해요.'
     : link.run?.trackingClosed ? ''
     : !link.enabled ? '새 일을 맡기려면 내 작업에서 도움을 켜 주세요.'
     : state === 'waiting' ? '계획을 보고, 괜찮으면 ‘그대로 구현해줘’라고 보내세요.'

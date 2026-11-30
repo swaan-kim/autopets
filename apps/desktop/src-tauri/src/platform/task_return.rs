@@ -195,4 +195,10 @@ mod tests {
             assert_eq!(serde_json::to_value(store.snapshot()).unwrap()["petLinks"], before);
         }
     }
+
+    #[test]
+    fn reconnect_prompt_is_typed_into_the_same_chat_link() {
+        let uri = crate::platform::pet_preferences::codex_chat_uri(A, "C:/study", crate::transport::commands::RECONNECT_PROMPT).unwrap();
+        assert_eq!(uri, format!("codex://threads/{A}?prompt=%ED%8E%AB%20%EC%97%B0%EA%B2%B0%20%ED%99%95%EC%9D%B8"));
+    }
 }
