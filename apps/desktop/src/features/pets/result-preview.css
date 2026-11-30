@@ -178,7 +178,7 @@
 .sample-batch-bar { height: 8px; overflow: hidden; border-radius: 4px; background: #e6e4da; }
 .sample-batch-bar i { display: block; height: 100%; background: var(--sample-accent); }
 .sample-batches em { padding: 3px 9px; border-radius: 999px; background: #eeece3; font-size: 12px; font-style: normal; font-weight: 700; white-space: nowrap; }
-.sample-batches em[data-today] { background: var(--sample-accent); color: #fff; }
+.sample-batches em[data-next] { background: var(--sample-accent); color: #fff; }
 
 /* Study helper: a question the way the pet asks it, with the answer marked. */
 .sample-choice { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--sample-line); border-radius: 11px; background: #fff; }
@@ -207,7 +207,7 @@
 /* Detail view: the request that was typed, an arrow, and the finished result with its "done" mark. */
 .example-flow { display: grid; grid-template-columns: minmax(0, .44fr) auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 16px; border: 1px solid #e8ebed; border-radius: 20px; background: #f6f7f8; container-type: inline-size; }
 .example-ask { padding: 14px 16px; border: 1px solid #e3e6e8; border-radius: 14px; background: #fff; }
-.example-flow small { color: #6c757b; font-size: 12px; font-weight: 700; }
+.example-ask > small, .example-result-head > small { color: #6c757b; font-size: 12px; font-weight: 700; }
 .example-ask p { margin: 6px 0 0; color: #2f373c; font-size: 14px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
 .example-arrow { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #dfe3e6; border-radius: 50%; background: #fff; color: #3f4a52; font-size: 16px; }
 .example-result { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 1px solid #e3e6e8; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #20272c0a; }
