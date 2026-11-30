@@ -27,6 +27,6 @@ Use case: photorealistic-natural. Asset type: local website hero photograph for 
 
 ## 세 스킬의 카드 예시
 
-딸기라테 제품 사진(`strawberry-latte.webp`)은 2026-11-29 승인된 제작용 이미지 생성 1회로 만들었어요. 가상의 카페 여울 커피를 위해 크림색 배경에서 딸기 과육과 우유의 층이 보이는 잔을 촬영한 구도예요. 포스터 문구와 팀 중간보고 네 장은 HTML과 CSS로 제작했어요. 웹페이지 만들기의 예시는 이 폴더의 오픈캠퍼스 페이지를 렌더한 `desktop.webp`와 `mobile.webp`를 그대로 보여 줘요(#155). 세 예시 모두 앱 안에서 로컬로 표시돼요.
+딸기라테 제품 사진(`strawberry-latte.webp`)은 2026-11-29 승인된 제작용 이미지 생성 1회로 만들었어요. 가상의 카페 여울 커피를 위해 크림색 배경에서 딸기 과육과 우유의 층이 보이는 잔을 촬영한 구도예요. 포스터 문구와 팀 중간보고 네 장은 HTML과 CSS로 제작했어요. 웹페이지 만들기의 예시는 가상의 서비스 Planit의 소개 페이지를 HTML과 CSS로 그린 것이에요(브라우저 틀과 휴대폰 틀). 이 폴더의 오픈캠퍼스 페이지 렌더(`desktop.webp`, `mobile.webp`)는 사용자 조사 화면에서 계속 써요. 세 예시 모두 앱 안에서 로컬로 표시돼요.
 
 제품 사진과 짧은 소개는 [스타벅스 계절 메뉴](https://about.starbucks.com/press/2024/starbucks-spring-menu-blooms-with-new-lavender-drinks/), 작품 중심 배치는 [Framer Velia](https://www.framer.com/marketplace/templates/velia/), 보고 흐름은 [Pitch 프로젝트 현황 보고](https://pitch.com/templates/Project-Status-Report-6KheW85tTXpr5BM81h7UZMTP)를 참고했어요. 상세 화면은 [Agensi](https://www.agensi.io/skills/markov-multi-touch-attribution-budget-reallocation)와 [Canva의 템플릿 화면](https://mobbin.com/screens/940ac109-4b27-4db0-a244-00321c0fc050)처럼 결과를 크게 보여 줘요.

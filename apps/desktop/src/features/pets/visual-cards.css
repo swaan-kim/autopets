@@ -26,7 +26,6 @@
   background: var(--portrait-surface, #f6f2ed);
 }
 .workspace-pet-portrait > .task-pet-art { --pet-size: calc(var(--portrait-size) - 10px); }
-.workspace-pet-portrait .pet-origin-badge { display: none; }
 .workspace-pet-portrait .task-pet-art[data-companion-state="idle"] .task-pet-prop { display: block; }
 .workspace-resources { margin-top: 24px; border-top: 1px solid var(--line); }
 .workspace-resources > details { border-bottom: 1px solid var(--line); }

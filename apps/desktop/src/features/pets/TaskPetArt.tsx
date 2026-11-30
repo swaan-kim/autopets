@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Pet, type PetMotion } from './Pet';
 import type { PetCatalogEntry } from './petCatalog';
-import { SourceLogo, skillSourceFor } from './PetSkillSource';
 import { CompanionPet } from './CompanionPet';
 import { SkillResultExample, firstExamplePage, skillExamplePages } from './SkillResultExamples';
 import { ResultSample, resultSections } from './ResultSamples';
@@ -11,7 +10,14 @@ import './visual-cards.css';
 import './result-preview.css';
 
 // Presentation only: a prop describes the role, never a connected or running tool.
-export function TaskPetArt({ entry, motion = 'idle', paused = true, small = false, state, runKey, interactive = true, example = false, motionInput, soft = false }: { entry?: PetCatalogEntry; motion?: PetMotion; paused?: boolean; small?: boolean; state?: CompanionState; runKey?: string; interactive?: boolean; example?: boolean; motionInput?: PetMotionInput; soft?: boolean }) {
+export function TaskPetArt({
+  entry, motion = 'idle', paused = true, small = false, state, runKey,
+  interactive = true, example = false, motionInput, soft = false,
+}: {
+  entry?: PetCatalogEntry; motion?: PetMotion; paused?: boolean; small?: boolean;
+  state?: CompanionState; runKey?: string; interactive?: boolean; example?: boolean;
+  motionInput?: PetMotionInput; soft?: boolean;
+}) {
   const id = useId().replace(/:/g, '');
   const role = entry?.id ?? 'ui-webpage';
   const root = useRef<HTMLSpanElement>(null);
@@ -43,7 +49,6 @@ export function TaskPetArt({ entry, motion = 'idle', paused = true, small = fals
       : role === 'presentation' ? <g><path d="M46 56 26 80m22-24 22 24" stroke="#a5b2a0" strokeWidth="5" strokeLinecap="round" /><rect x="10" y="13" width="76" height="51" rx="6" fill={`url(#${id}-body)`} /><rect x="15" y="18" width="66" height="40" rx="3" fill={`url(#${id}-paper)`} /><path d="M23 28h39" stroke="#789482" strokeWidth="4" strokeLinecap="round" /><rect x="23" y="40" width="11" height="10" rx="2" fill="#ccaa68" /><rect x="39" y="35" width="11" height="15" rx="2" fill="#a7bba1" /><rect x="55" y="31" width="11" height="19" rx="2" fill="#618a75" /></g>
       : <g><rect x="15" y="13" width="68" height="48" rx="6" fill={`url(#${id}-body)`} /><rect x="20" y="18" width="58" height="37" rx="3" fill="#e8efe0" /><rect x="27" y="25" width="26" height="5" rx="2" fill="#799b87" /><rect x="27" y="35" width="22" height="12" rx="3" fill="#b1c6ae" /><rect x="55" y="25" width="16" height="22" rx="3" fill="#d3b47b" /><path d="M15 61h68l10 11q0 5-8 5H13q-8 0-8-5z" fill="#b5c2b2" /><path d="M39 63h20l4 5H35z" fill="#839a87" /></g>}
     </svg>
-    {entry && <span className="pet-origin-badge" title={skillSourceFor(entry).source ? 'GitHub에 공개된 스킬 기반' : 'AutoPets 자체 제작'}><SourceLogo external={!!skillSourceFor(entry).source} /></span>}
   </span>;
 }
 function ResultArtwork({ entry, page, compact = false }: { entry: PetCatalogEntry; page: number; compact?: boolean }) {
@@ -53,6 +58,31 @@ function ResultArtwork({ entry, page, compact = false }: { entry: PetCatalogEntr
   return <Surface className={`result-thumbnail sample-output sample-${entry.id}`}>
     {resultSections[entry.id] ? <ResultSample kind={entry.id} detail={detail} /> : <span className="result-thumbnail-fallback">{entry.output}</span>}
   </Surface>;
+}
+
+// A static, local design sample for discovery. The detail gallery remains the
+// authored, interactive example for its own request; no AI run is implied.
+const generatedCatalogExamples: Partial<Record<string, { alt: string; format: string }>> = {
+  'travel-plan': { alt: '부산 1박 2일 여행 일정. 첫날 해운대와 광안리, 둘째 날 태종대와 국제시장.', format: '1박 2일 · 여행 동선' },
+  'study-helper': { alt: '기회비용 개념과 선택 사례를 보여 주는 학습 노트.', format: '개념 노트 · 학습 예시' },
+  'review-helper': { alt: '이번 주 복습 현황 75퍼센트, 복습 완료와 오답 및 아직 복습하지 않은 문제 목록.', format: '복습 기록 · 오답 목록' },
+  'ui-webpage': { alt: '가상의 일정 관리 서비스 Planit의 데스크톱 및 모바일 반응형 웹페이지.', format: '서비스 소개 · 반응형 웹페이지' },
+  'marketing-copy': { alt: '바닐라 라테 신메뉴 홍보 포스터와 SNS 소개 문구.', format: '신메뉴 홍보 · 포스터와 소개글' },
+  presentation: { alt: '코딩 동아리 신입 모집 발표자료 표지와 동아리 소개, 활동 내용, 모집 안내 슬라이드.', format: '동아리 신입 모집 · 슬라이드 4장' },
+};
+
+function CatalogResultPreview({ entry }: { entry: PetCatalogEntry }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const sample = generatedCatalogExamples[entry.id];
+  const generated = sample && !imageFailed;
+  const format = generated ? sample.format : resultSections[entry.id]?.format ?? entry.output;
+  return <span className="role-result-preview visual-result-preview designed-result" data-evidence="design-example">
+    {generated ? <span className="result-thumbnail generated-result-thumbnail" data-sample-kind={entry.id}>
+      <img src={`/assets/design-example-v2/${entry.id}.webp`} alt={sample.alt}
+        width={960} height={600} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />
+    </span> : <ResultArtwork entry={entry} page={firstExamplePage(entry.id)} compact />}
+    <span className="result-card-label"><span>{format}</span><small>예시</small></span>
+  </span>;
 }
 
 export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEntry; compact?: boolean }) {
@@ -72,10 +102,7 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
 
   const sections = resultSections[entry.id];
   const format = sections?.format ?? entry.output;
-  if (compact) return <span className="role-result-preview visual-result-preview designed-result" data-evidence="design-example">
-    <ResultArtwork entry={entry} page={firstExamplePage(entry.id)} compact />
-    <span className="result-card-label"><span>{format}</span><small>예시</small></span>
-  </span>;
+  if (compact) return <CatalogResultPreview key={entry.id} entry={entry} />;
 
   const pages = skillExamplePages[entry.id] ?? sections?.views ?? [];
   const viewPicker = pages.length > 1 && <div className="result-gallery-views example-page-picker" role="group" aria-label="미리보기 화면"
@@ -95,7 +122,15 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
       {viewPicker || <span className="result-preview-caption">결과 미리보기</span>}
       <button type="button" ref={trigger} className="result-live-open" onClick={() => setOpen(true)}>크게 보기 ↗</button>
     </div>
-    <ResultArtwork entry={entry} page={page} />
+    {/* The request that was typed, and what came out of it. The request is the pet's own example text. */}
+    <div className="example-flow" data-agent-id="pet-selection.detail.example-flow">
+      <div className="example-ask"><small>이렇게 말하면</small><p>{sections?.ask ?? entry.example}</p></div>
+      <span className="example-arrow" aria-hidden="true">→</span>
+      <div className="example-result">
+        <div className="example-result-head"><small>이렇게 만들어져요</small>{sections?.done && <span className="example-done">✓ {sections.done} 완성</span>}</div>
+        <ResultArtwork entry={entry} page={page} />
+      </div>
+    </div>
     <figcaption><span>{format}</span><small>디자인 예시</small></figcaption>
     {open && <dialog ref={dialog} className="result-example-dialog"
       aria-label={`${entry.name} 디자인 예시`}

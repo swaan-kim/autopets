@@ -5,7 +5,6 @@
 .experience-request p { margin: 0; color: #494e52; font-size: 13px; line-height: 1.6; word-break: keep-all; }
 .experience-pet { display: flex; align-items: center; justify-content: center; gap: 24px; height: 134px; }
 .experience-pet > .task-pet-art { --pet-size: 132px; }
-.experience-pet .pet-origin-badge { display: none; }
 .experience-arrow { font-size: 32px; color: #adb2b6; font-weight: 300; }
 .app-shell .experience-start { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #d8dbde; border-radius: 13px; min-height: 48px; margin-top: 6px; padding-inline: 18px; color: #25282b; background: #e9ebed; font-weight: 650; font-size: 13px; }
 .experience-start > span { font-size: 21px; }
@@ -30,7 +29,6 @@
 .experience-story > span { font-size: 11px; color: #72787e; line-height: 1.65; word-break: keep-all; }
 .experience-stage { display: flex; align-items: center; justify-content: center; height: 220px; }
 .experience-stage > .task-pet-art { --pet-size: 220px; }
-.experience-stage .pet-origin-badge { display: none; }
 .experience-controls { display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 8px 0; }
 .experience-steps { display: flex; gap: 14px; align-items: center; color: #7a8085; font-size: 11px; }
 .experience-steps .current { color: #34393e; font-weight: 700; }
