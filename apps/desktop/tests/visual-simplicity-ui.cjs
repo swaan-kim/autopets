@@ -79,7 +79,7 @@ exports.runVisualSimplicityChecks = async ({ newPage, mockBridge, fixture, origi
   await page.locator('.app-header nav').getByRole('button', { name: '펫 고르기', exact: true }).click();
   await composer.waitFor({ state: 'detached' });
   assert.equal(await composer.count(), 0, 'the current top-level navigation also leaves the composer');
-  assert.equal(await page.locator('.workspace-role-card').count(), 6, 'same-navigation return preserves the all-role filter');
+  assert.equal(await page.locator('.workspace-role-card').count(), 6, 'same-navigation return shows every pet again');
   await page.locator('.app-header').getByRole('button', { name: 'AutoPets 홈으로', exact: true }).click();
   assert.equal(await home.locator('textarea, input').count(), 0, 'returning home never asks the user to re-enter a Codex task');
   await page.locator('.pet-home-find').click();

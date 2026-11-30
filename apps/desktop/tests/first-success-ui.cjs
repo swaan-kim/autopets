@@ -44,14 +44,12 @@ exports.runFirstSuccessChecks = async ({ newPage, mockBridge, fixture, origin, s
   await openSaved(page);
   await page.locator('nav').getByRole('button', { name: '펫 고르기', exact: true }).click();
   await page.getByRole('button', { name: '펫 둘러보기', exact: true }).click();
-  await page.getByRole('button', { name: '일상', exact: true }).click();
   await chooseRole(page, '여행 일정');
   await openCopy(flow);
   await task.fill('가상 하루 일정을 정리해줘.');
   assert.equal(await flow.getByText(copyNotice, { exact: true }).count(), 0);
   assert.equal(await flow.locator('.composer-brief').count(), 0);
   await leaveComposer(flow); await dismissRoleDetail(page);
-  await page.getByRole('button', { name: '업무', exact: true }).click();
   await chooseRole(page, '웹페이지 만들기');
   await openCopy(flow);
   assert.equal(await task.inputValue(), '가상 동아리의 소규모 작품 소개 페이지를 계획해줘.\n기존 파일은 바꾸지 마.');
@@ -74,7 +72,6 @@ exports.runFirstSuccessChecks = async ({ newPage, mockBridge, fixture, origin, s
   await flow.getByRole('heading', { name: '하루 정리', exact: true }).waitFor();
   assert.notEqual(await task.inputValue(), '수정된 새 요청', 'changing saved configuration across roles must not carry the webpage brief');
   await leaveComposer(flow); await dismissRoleDetail(page);
-  await page.getByRole('button', { name: '업무', exact: true }).click();
   await chooseRole(page, '웹페이지 만들기');
   await flow.getByRole('heading', { name: '웹페이지 만들기', exact: true }).waitFor();
   assert.equal(await task.inputValue(), '수정된 새 요청', 'the saved daily preset cannot replace the webpage role draft');

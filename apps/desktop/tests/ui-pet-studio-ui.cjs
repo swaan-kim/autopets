@@ -14,7 +14,6 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   // 하루 정리 is no longer offered when picking a pet (it stays usable once saved), so it has no card.
   for (const entry of catalog.filter(item => item.id !== 'daily-plan')) {
     const page = await newPage({ width: 992, height: 688 }); await mockBridge(page, base); await page.goto(origin); await openCatalog(page);
-    await page.getByRole('button', { name: entry.category === 'daily' ? '일상' : '업무', exact: true }).click();
     // The catalog uses local generated design previews; detail and enlarged
     // views still share the same interactive authored example.
     const card = page.getByRole('button', { name: `${entry.name} 펫 선택`, exact: true });
@@ -181,8 +180,8 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   await openCopy(flow);
   await flow.getByLabel('펫에게 맡길 일',{exact:true}).fill('학과 행사 소개\n날짜와 프로그램 포함');
   await leaveComposer(flow); await dismissRoleDetail(page);
-  await page.getByRole('button',{name:'일상',exact:true}).click(); await chooseRole(page, '여행 일정');
-  await leaveComposer(flow); await dismissRoleDetail(page); await page.getByRole('button',{name:'업무',exact:true}).click(); await selectWeb();
+  await chooseRole(page, '여행 일정');
+  await leaveComposer(flow); await dismissRoleDetail(page); await selectWeb();
   assert.ok((await flow.locator('.pet-start-summary').innerText()).includes('Codex · 표준'),'the folded summary shows the kept help style');
   await showMore(flow);
   assert.equal(await flow.locator('input[aria-label="표준"]').isChecked(),true);
