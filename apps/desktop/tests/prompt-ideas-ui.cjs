@@ -46,7 +46,7 @@ exports.runPromptIdeaChecks = async ({ newPage, mockBridge, fixture, origin, scr
   assert.equal(await composer.getByLabel('UI 펫을 적용할 채팅', { exact: true }).inputValue(), JSON.stringify([link.target.sourceId, link.target.threadId, link.target.cwd]), 'the only eligible conversation is preselected without retargeting to disconnected B');
   await closePetPanel(composer);
   assert.deepEqual(await page.evaluate(() => window.__uiTest.calls), [], 'browsing and choosing an idea do not connect, save, or execute');
-  await composer.getByRole('button', { name: '이 채팅에서 시작', exact: true }).click();
+  await composer.getByRole('button', { name: '펫 설정만 적용', exact: true }).click();
   await composer.locator('.composer-applied').waitFor();
   const result = await page.evaluate(() => ({ calls: window.__uiTest.calls, pets: window.__uiTest.roles.pets, links: window.__uiTest.state.petLinks, clipboard: window.__uiTest.clipboard }));
   assert.equal(result.pets.length, 1);

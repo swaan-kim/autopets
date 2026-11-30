@@ -99,7 +99,9 @@ fn find_codex() -> Option<PathBuf> {
         return Some(path);
     }
     static DESKTOP: OnceLock<Option<PathBuf>> = OnceLock::new();
-    if let Some(path) = DESKTOP.get_or_init(desktop_codex).clone() { return Some(path); }
+    if let Some(path) = std::env::var_os("CODEX_APP_RUNTIME_CLI_PATH").map(PathBuf::from)
+        .filter(|p| p.is_absolute() && p.is_file()) { return Some(path); }
+    if let Some(path) = DESKTOP.get_or_init(desktop_codex).as_ref().filter(|p| p.is_file()) { return Some(path.clone()); }
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path).map(|directory| directory.join(if cfg!(windows) { "codex.exe" } else { "codex" }))
         .find(|candidate| candidate.is_file())
@@ -110,7 +112,7 @@ fn desktop_codex() -> Option<PathBuf> {
     use std::os::windows::process::CommandExt;
     let output = Command::new("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-Command",
-            "(Get-AppxPackage -Name OpenAI.Codex | Sort-Object Version -Descending | Select-Object -First 1).InstallLocation"])
+            "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); (Get-AppxPackage -Name OpenAI.Codex | Sort-Object Version -Descending | Select-Object -First 1).InstallLocation"])
         .stdin(Stdio::null()).stderr(Stdio::null()).creation_flags(0x0800_0000).output().ok()?;
     let location = String::from_utf8(output.stdout).ok()?;
     let path = PathBuf::from(location.trim()).join("app").join("resources").join("codex.exe");
@@ -150,13 +152,19 @@ fn run_queue(codex: &Path, thread_id: &str, cwd: &str, prompt: &str) -> Result<S
 }
 
 /// The exact saved pet revision, a valid request, and the chat the UI showed must
-/// still be the current setup chat. Another chat is never chosen in its place.
+/// match the calling chat or, when absent, an eligible explicitly selected link.
 pub(crate) fn check_target(store: &crate::application::store::Store, pet_id: &str, expected_revision: u64,
     prompt: &str, thread_id: &str, cwd: &str) -> Result<(), String> {
     let pet = store.saved_pet(pet_id)?.ok_or("saved-pet-not-found")?;
     if pet.revision != expected_revision { return Err("saved-pet-revision-changed".into()); }
     validate_request(&pet.id, pet.revision, prompt)?;
-    let setup = store.setup_chat().ok_or("setup-chat-unavailable")?;
+    let setup = store.setup_chat().or_else(|| {
+        store.pet_links.values().find(|link| link.connected && link.enabled
+            && !link.run.as_ref().is_some_and(|run| run.unresolved())
+            && link.target.thread_id == thread_id && link.target.cwd == cwd
+            && link.target.source_id == crate::domain::connections::CODEX_LOCAL)
+            .map(|link| link.target.clone())
+    }).ok_or("setup-chat-unavailable")?;
     if setup.source_id != crate::domain::connections::CODEX_LOCAL || setup.thread_id != thread_id || setup.cwd != cwd {
         return Err("setup-chat-changed".into());
     }
@@ -188,7 +196,7 @@ pub(crate) async fn continue_pet_in_codex_chat(
         return Err("delivery-in-progress".into());
     }
     let _sending = Sending;
-    if previous_delivery(&data_dir, &thread_id, &prompt).is_some() { return Err("already-delivered".into()); }
+    if previous_delivery(&data_dir, &thread_id, &prompt).is_some_and(|r| crate::domain::activity::now_ms().saturating_sub(r.sent_at) < 600_000) { return Err("already-delivered".into()); }
     let worker = (thread_id.clone(), cwd.clone(), prompt.clone());
     let queued_id = tauri::async_runtime::spawn_blocking(move || {
         let codex = find_codex().ok_or("codex-cli-unavailable")?;
@@ -357,6 +365,11 @@ mod tests {
         // No `$autopets` chat yet: nothing is sent and no other chat is guessed.
         assert_eq!(check_target(&store, &pet.id, pet.revision, &prompt, THREAD, &cwd).unwrap_err(), "setup-chat-unavailable");
         assert_eq!(store.setup_status().unwrap()["setupChat"], serde_json::Value::Null);
+        let linked = crate::domain::pet_link::Target { source_id: crate::domain::connections::CODEX_LOCAL.into(),
+            thread_id: THREAD.into(), cwd: cwd.clone() };
+        store.pet_link_request(crate::domain::pet_link::Request::Connect { target: linked }).unwrap();
+        assert!(check_target(&store, &pet.id, pet.revision, &prompt, THREAD, &cwd).is_ok());
+        assert!(check_target(&store, &pet.id, pet.revision, &prompt, THREAD, "another directory").is_err());
         setup(&mut store, THREAD, &cwd);
         assert_eq!(store.setup_status().unwrap()["setupChat"]["threadId"], THREAD);
         assert!(check_target(&store, &pet.id, pet.revision, &prompt, THREAD, &cwd).is_ok());

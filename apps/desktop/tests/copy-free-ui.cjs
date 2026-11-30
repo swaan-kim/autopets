@@ -12,7 +12,7 @@ const link = (threadId, slot = 0) => ({
   template: structuredClone(template), run: null,
 });
 // With a chat chosen, the one start button applies the pet to that chat.
-const mainApply = composer => composer.getByRole('button', { name: '이 채팅에서 시작', exact: true });
+const mainApply = composer => composer.getByRole('button', { name: '펫 설정만 적용', exact: true });
 const startButton = composer => composer.locator('[data-agent-id="pet-selection.composer.start"]');
 
 exports.runCopyFreeChecks = async ({ newPage, mockBridge, fixture, origin, screenshotDir, checks }) => {
@@ -95,7 +95,7 @@ exports.runCopyFreeChecks = async ({ newPage, mockBridge, fixture, origin, scree
   assert.equal(await mainApply(composer).count(), 0, 'without a chosen chat, start never applies to a chat');
   await select.selectOption(key(link(A)));
   assert.equal(await composer.getAttribute('data-agent-scope'), 'pet-selection');
-  assert.equal(await mainApply(composer).getAttribute('data-agent-id'), 'pet-selection.composer.start');
+  assert.equal(await mainApply(composer).getAttribute('data-agent-id'), 'pet-selection.composer.apply');
   const targetDetails = composer.locator('.composer-target-details');
   await closePetPanel(composer);
   assert.equal(await targetDetails.count(), 0, 'technical target details stay optional');

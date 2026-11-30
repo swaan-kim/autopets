@@ -52,7 +52,7 @@ exports.runPromptVideoChecks = async ({ newPage, mockBridge, state, origin, chec
   await page.getByRole('button', { name: /이 방식으로 펫 준비/ }).click();
   const composer = page.locator('.pet-start');
   await composer.getByRole('heading', { name: '영상 프롬프트 만들기', exact: true }).waitFor();
-  await composer.getByRole('button', { name: '이 채팅에서 시작', exact: true }).click();
+  await composer.getByRole('button', { name: '펫 설정만 적용', exact: true }).click();
   await composer.locator('.composer-applied').waitFor();
   const result = await page.evaluate(() => ({ calls: window.__uiTest.calls, pets: window.__uiTest.roles.pets, clipboard: window.__uiTest.clipboard, links: window.__uiTest.state.petLinks }));
   assert.match(result.pets[0].template.instruction, /백조.*잔물결/);

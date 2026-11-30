@@ -41,9 +41,10 @@ pub(crate) struct Desktop {
 
 fn pet_has_content(snapshot: &Snapshot, slot: usize) -> bool {
     if slot > 2 { return false; }
+    let has_connected_pet = snapshot.pet_links.iter().any(|link| link.connected);
     let assigned = snapshot.slots.iter().any(|s| s.session_id.is_some()) || !snapshot.pet_links.is_empty();
     snapshot.slots.iter().any(|s| s.index == slot && s.session_id.is_some())
-        || snapshot.pet_links.iter().any(|link| link.slot == slot)
+        || snapshot.pet_links.iter().any(|link| link.slot == slot && (link.connected || !has_connected_pet))
         || (slot == 0 && !assigned)
 }
 
