@@ -254,7 +254,7 @@ function PetOverlayBody({ snapshot, index, error, assistance, workflow }: Overla
     const floatingStatus = offered ? recommendationStatus(offered) : explicitPetStatus(explicit, disconnected);
     if (dock.handle) {
       const badge: DockBadge = codexBadge ?? (offered?.state === 'shown' || state === 'waiting' || state === 'returned' || state === 'failed' || state === 'unknown' ? 'ask' : state === 'complete' ? 'done' : reviewPet && review.due > 0 ? 'review' : null);
-      return dockHandle(explicit.template.name, badge, <TaskPetArt entry={catalogFor(explicit.template)} state={companionState(explicit, disconnected)} interactive={false} showOriginBadge={false} />);
+      return dockHandle(explicit.template.name, badge, <TaskPetArt entry={catalogFor(explicit.template)} state={companionState(explicit, disconnected)} interactive={false} />);
     }
     const reviewLost = disconnected || !explicit.connected;
     const reviewPanel = reviewOpen && (dropMenu
@@ -269,7 +269,7 @@ function PetOverlayBody({ snapshot, index, error, assistance, workflow }: Overla
         <button className="pet-hit" aria-label={`${explicit.template.name} 메뉴${offered?.state === 'shown' ? ' · 펫 추천 있음' : ''}${markLabel}${reviewPet && review.due > 0 ? ` · 복습 ${review.due}개` : ''}`} aria-expanded={expanded} title={moveHint} onClick={() => setExpanded(!expanded)} {...gesture.handlers}>
           <TaskPetArt entry={catalogFor(explicit.template)} paused={!active} motion={explicitPetMotion(explicit, disconnected)}
             state={companionState(explicit, disconnected)} runKey={companionRunKey(explicit)} interactive={active}
-            motionInput={gesture.motion} soft showOriginBadge={false} />
+            motionInput={gesture.motion} soft />
           {offered?.state === 'shown' && <span className="pet-recommendation-dot" aria-hidden="true">추천</span>}
           {mark}
           {reviewPet && review.due > 0 && <span className="pet-review-badge" aria-hidden="true">{review.due}</span>}

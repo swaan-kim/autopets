@@ -218,7 +218,7 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding: 17px 0 0;
 /* Anchored bottom-right like the native resize (set_pet_expanded), so the pet stays under the
    pointer while the window grows for the card or the Codex bubble. */
 .pet-overlay { position: fixed; right: 0; bottom: 0; width: 180px; height: 230px; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 6px; padding: 4px; }
-.pet-overlay.expanded { width: 328px; height: 500px; max-width: 100vw; max-height: 100vh; }
+.pet-overlay.expanded { width: 328px; height: 620px; max-width: 100vw; max-height: 100vh; }
 .floating-pet { position: relative; width: 172px; min-height: 218px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding-top: 10px; }
 .pet-overlay.expanded .floating-pet { padding-top: 0; }
 .pet-hit { border: 0; background: none; padding: 0; width: 160px; height: 151px; position: relative; display: grid; place-items: center; cursor: grab; touch-action: none; }

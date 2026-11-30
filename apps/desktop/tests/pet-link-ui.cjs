@@ -134,7 +134,7 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
   const popup = overlay.locator('.pet-popup');
   await overlay.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '채팅 열기');
   // The native window expands asynchronously, after the popup receives keyboard focus.
-  await overlay.setViewportSize({ width: 328, height: 500 });
+  await overlay.setViewportSize({ width: 328, height: 620 });
   const opened = await overlay.evaluate(() => ({
     headingTop: document.querySelector('.pet-popup-head').getBoundingClientRect().top,
     scrollTop: document.querySelector('.quick-card-stack').scrollTop,
@@ -195,7 +195,7 @@ exports.runPetLinkChecks = async ({ newPage, mockBridge, fixture, origin, screen
     return { label: button.getAttribute('aria-label'), visible: buttonBox.top >= panel.top - 1 && buttonBox.bottom <= panel.bottom + 1 };
   });
   assert.deepEqual(shortFocus, { label: '작업 방식 바꾸기', visible: true }, 'the last action can be reached with Tab and stays in view');
-  await overlay.setViewportSize({ width: 328, height: 500 });
+  await overlay.setViewportSize({ width: 328, height: 620 });
 
   // "바꾸기" turns the line into the three choices; choosing one saves it and folds the line again.
   await popup.locator('.pet-popup-profile strong').getByText('가볍게', { exact: true }).waitFor();
