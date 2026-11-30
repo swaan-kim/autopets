@@ -4,6 +4,7 @@ import config from '../../../../../packages/contracts/data/pet-custom.json';
 import { command } from '../../bridge/command';
 import { PET_NAMES } from './constants';
 import { ItemIcon, PetDressed } from './petCustomArt';
+import { announceWornChange } from './usePetWorn';
 import './pet-custom.css';
 
 export type PetCustomScreen = 'hub' | 'evolution' | 'decorate';
@@ -30,7 +31,7 @@ export function usePetCustom(refresh: string) {
     // A second press while the first is on its way is dropped here; the app also refuses a repeat purchase.
     if (pending.current) return false;
     pending.current = true; setBusy(true);
-    try { setView(await command<PetCustomView>(name, args)); setError(''); return true; }
+    try { setView(await command<PetCustomView>(name, args)); setError(''); announceWornChange(); return true; }
     catch (reason) { setError(String(reason).includes('not-enough-coins') ? '코인이 모자라요.' : '다시 시도해 주세요.'); return false; }
     finally { pending.current = false; setBusy(false); }
   }, []);
@@ -139,10 +140,11 @@ function Decorate({ custom }: { custom: Custom }) {
       {trying ? <>
         <h2>{trying.name}</h2>
         <button className="button primary pet-custom-buy" data-agent-id="pet-selection.custom.buy" disabled={custom.busy || view.coins < trying.price} onClick={() => void buy(trying)}>구매 <span className="pet-coin" aria-hidden="true" />{trying.price}</button>
+        {view.coins < trying.price && <p className="pet-custom-short" data-agent-id="pet-selection.custom.short">코인 {trying.price - view.coins}개가 더 필요해요<span>작업 {Math.ceil((trying.price - view.coins) / config.coinsPerTask)}번을 끝내면 모여요</span></p>}
         <button className="text-button pet-custom-revert" data-agent-id="pet-selection.custom.revert" onClick={() => setTrying(null)}>되돌리기</button>
       </> : <>
         <h2>{petName}</h2>
-        {tab === 'mine' && <p className="pet-custom-muted">누르면 바로 입어요</p>}
+        {tab === 'mine' && <p className="pet-custom-muted">누르면 입고, 다시 누르면 벗어요</p>}
       </>}
       {custom.error && <p className="error" role="alert">{custom.error}</p>}
     </aside>

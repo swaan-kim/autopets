@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import sheets from '../../../public/assets/companion-v1/manifest.json';
 import { Pet, type PetMotion } from './Pet';
 import { claimCompletion, companionClips, type CompanionState } from './companionMotion';
@@ -6,6 +6,7 @@ import { usePetVisibility } from './usePetVisibility';
 import { usePetPhysics } from './usePetPhysics';
 import { usePetSoftBody, useSoftMotion } from './usePetSoftBody';
 import type { PetMotionInput } from './petMotionInput';
+import { PetWear, PetWornContext } from './petCustomArt';
 import './companion.css';
 
 type Sheet = keyof typeof sheets.sheets;
@@ -25,6 +26,9 @@ function poseStyle(sheet: Sheet, frame: number) {
 }
 // Cross-blend between cells inside a clip, never longer than the cell's hold.
 const blendFor = (hold: number) => Math.min(140, Math.round(hold * 0.6));
+// Worn items are placed for the sitting pose. They stay through the social clips whose head does not
+// move, and step out for the two with raised paws and for every other sheet (book, paws, running).
+const wearFits = (sheet: Sheet, clip?: string) => sheet === 'social' && clip !== 'stretch' && clip !== 'held';
 const fallbackMotion: Record<CompanionState, PetMotion> = { idle: 'idle', receive: 'idle', planning: 'thinking', working: 'writing', waiting: 'dizzy', complete: 'idle', error: 'angry' };
 
 /** `soft` asks for the trial ear, tuft and tail motion; it is drawn only when the person turned it on (see usePetSoftBody). */
@@ -44,6 +48,9 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
   const previousPose = useRef<HTMLSpanElement>(null);
   const softCanvas = useRef<HTMLCanvasElement>(null);
   const bodyElement = useRef<HTMLSpanElement>(null);
+  const wearElement = useRef<HTMLSpanElement>(null);
+  const worn = useContext(PetWornContext);
+  const showWear = (on: boolean) => { if (wearElement.current) wearElement.current.dataset.show = String(on); };
   const softOn = useSoftMotion() && soft;
   const currentSheet = useRef<Sheet | undefined>(undefined);
   const lastRenderedPose = useRef<{ backgroundImage: string; backgroundPosition: string; backgroundSize: string; transform: string } | null>(null);
@@ -147,6 +154,7 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
     if (!playing) {
       paint(...still);
       element.dataset.clip = 'still';
+      showWear(wearFits(still[0]));
       return;
     }
     const play = async (name: string) => {
@@ -155,6 +163,7 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
       animation?.cancel();
       stopCells();
       element.dataset.clip = name;
+      showWear(wearFits(clip.sheet, name));
       paint(clip.sheet, clip.frames[0][0]);
       // A new clip gets a small body settle so the pose change reads as movement;
       // a repeated blink/work loop does not, so a settled pet schedules no frames.
@@ -215,7 +224,7 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
         await play('complete');
       } else if (state === 'receive') await play('receive');
       else if (state === 'waiting') { await play('waiting'); return; }
-      else if (state === 'error') { paint(...still); element.dataset.clip = 'still'; return; }
+      else if (state === 'error') { paint(...still); element.dataset.clip = 'still'; showWear(wearFits(still[0])); return; }
       else if (state === 'idle' && !greeted.current) { greeted.current = true; await play('greet'); }
       let cycle = 0;
       while (!cancelled) {
@@ -231,6 +240,6 @@ export function CompanionPet({ state = 'idle', paused = false, runKey, interacti
   }, [assets, state, runKey, playing, idleInteraction, petting, celebration, held]);
 
   return <span ref={ref} className={`companion-pet ${!playing ? 'companion-paused' : ''}`} data-state={state} data-playing={playing && assets === 'ready'} data-assets={assets} data-reduced={reduced}>
-    {assets === 'ready' ? <span ref={motionElement} className="companion-motion"><span ref={stanceElement} className="companion-stance"><span ref={reactionElement} className="companion-reaction"><span ref={bodyElement} className="companion-body">{softOn && <canvas ref={softCanvas} className="companion-soft" aria-hidden="true" />}<span ref={sprite} className="companion-sprite" role="img" aria-label={state === 'error' ? '문제가 생긴 펫' : '함께 일하는 펫'} /><span ref={cellBlend} className="companion-cell-blend" aria-hidden="true" /><span ref={previousPose} className="companion-sprite companion-previous-pose" aria-hidden="true" /></span></span></span></span> : <Pet paused={paused || !playing} motion={fallbackMotion[state]} />}
+    {assets === 'ready' ? <span ref={motionElement} className="companion-motion"><span ref={stanceElement} className="companion-stance"><span ref={reactionElement} className="companion-reaction"><span ref={bodyElement} className="companion-body">{softOn && <canvas ref={softCanvas} className="companion-soft" aria-hidden="true" />}<span ref={sprite} className="companion-sprite" role="img" aria-label={state === 'error' ? '문제가 생긴 펫' : '함께 일하는 펫'} /><span ref={cellBlend} className="companion-cell-blend" aria-hidden="true" /><span ref={previousPose} className="companion-sprite companion-previous-pose" aria-hidden="true" /><span ref={wearElement} className="companion-wear" data-show={wearFits(stillFor(state)[0])}><PetWear worn={worn} /></span></span></span></span></span> : <Pet paused={paused || !playing} motion={fallbackMotion[state]} />}
   </span>;
 }

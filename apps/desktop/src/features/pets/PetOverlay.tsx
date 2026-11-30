@@ -32,6 +32,7 @@ import { PetBubble, jobBubble, noticeSeen, sessionBubble } from './PetBubble';
 import { HOST_NAMES, JOB_ACTIVE_MS, PetJobList, activeJob, openJobResult } from './PetJobs';
 import type { CompanionState } from './companionMotion';
 import { PetStartCard } from './PetStartCard';
+import { SavedDressedPets } from './usePetWorn';
 
 const moveHint = '클릭하면 작업 카드, 끌면 이동';
 
@@ -47,7 +48,12 @@ function UnassignedPetButton({ index, expanded, onToggle, gesture, recommended =
   </button>;
 }
 
-export function PetOverlay({ snapshot, index, error, assistance, workflow }: { snapshot: Snapshot; index: number; error: string; assistance: ReturnType<typeof useAssistance>; workflow: ReturnType<typeof useWorkflow> }) {
+type OverlayProps = { snapshot: Snapshot; index: number; error: string; assistance: ReturnType<typeof useAssistance>; workflow: ReturnType<typeof useWorkflow> };
+/** The pet on the desktop, wearing what was put on it in the app. */
+export function PetOverlay(props: OverlayProps) {
+  return <SavedDressedPets><PetOverlayBody {...props} /></SavedDressedPets>;
+}
+function PetOverlayBody({ snapshot, index, error, assistance, workflow }: OverlayProps) {
   const [expanded, setExpanded] = useState(false);
   const [windowError, setWindowError] = useState('');
   const [notice, setNotice] = useState('');
