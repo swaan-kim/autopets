@@ -261,7 +261,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   const beforeB=await page.evaluate(()=>structuredClone(window.__uiTest.state.petLinks[1]));
   await openChange(flow);
   await flow.getByLabel('UI 펫을 적용할 채팅',{exact:true}).selectOption(JSON.stringify(['codex-windows-local','11111111-2222-4333-8444-555555555555','C:/UI fixture only']));
-  await flow.getByRole('button',{name:'이 채팅에서 시작',exact:true}).click();
+  await flow.getByRole('button',{name:'펫 설정만 적용',exact:true}).click();
   await flow.locator('.composer-applied').waitFor();
   await flow.getByText('펫 설정을 적용했어요.',{exact:true}).waitFor();
   assert.deepEqual(await page.evaluate(()=>window.__uiTest.state.petLinks[1]),beforeB);
@@ -322,7 +322,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   checks.push('unsupported routing, unavailable fresh snapshot and revision changed immediately after save never produce a request; closing restores keyboard focus');
   await page.close();
 
-  // `$autopets` from a Codex chat: choosing the pet type is enough; start types the request into that same chat.
+  // `$autopets` from a Codex chat: choosing the pet type is enough; start queues the request in that same chat.
   const CALLING = '22222222-3333-4444-8555-666666666666';
   const chatPage = await newPage({ width: 992, height: 688 });
   const chatState = structuredClone(base);
@@ -331,11 +331,11 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   await chatPage.addInitScript(() => {
     const original = window.__TAURI_INTERNALS__.invoke;
     window.__TAURI_INTERNALS__.invoke = async (name, args) => {
-      if (name === 'open_pet_in_codex_chat') {
+      if (name === 'continue_pet_in_codex_chat') {
         window.__uiTest.calls.push({ name, args: structuredClone(args) });
         if (window.__uiTest.holdChat) await new Promise(resolve => { window.__uiTest.releaseChat = resolve; });
-        if (window.__uiTest.chatPromptTooLong) throw 'prompt-too-long';
-        return null;
+        if (window.__uiTest.chatPromptTooLong) throw 'request-too-long';
+        return {status: 'queued', threadId: args.threadId};
       }
       return original(name, args);
     };
@@ -356,27 +356,28 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   await chatPage.waitForFunction(() => window.__uiTest.onboardingActive === true);
   await chatPage.evaluate(() => { window.__uiTest.holdChat = true; });
   await startHere.evaluate(button => { button.click(); button.click(); });
-  await chatFlow.getByText('펫 저장 ✓ · 채팅 열기 …', { exact: true }).waitFor();
+  await chatFlow.getByText('펫 저장 ✓ · 채팅에 전송 …', { exact: true }).waitFor();
   await chatPage.evaluate(() => { window.__uiTest.holdChat = false; window.__uiTest.releaseChat(); });
-  await chatFlow.getByText('펫 저장 ✓ · 채팅 열기 ✓', { exact: true }).waitFor();
-  await chatFlow.getByText('Codex 채팅을 열었어요. 입력칸의 요청을 확인하고 보내 주세요.', { exact: true }).waitFor();
+  await chatFlow.getByText('펫 저장 ✓ · 채팅에 전송 ✓', { exact: true }).waitFor();
+  await chatFlow.getByText('이 채팅에 요청을 보냈어요. 진행 중인 대화가 끝나면 펫이 시작해요.', { exact: true }).waitFor();
   // The pet now works in Codex: minimizing Codex focuses this screen, which must not hide the working pet.
   await chatPage.waitForFunction(() => window.__uiTest.onboardingActive === false);
-  const typed = await chatPage.evaluate(() => window.__uiTest.calls.filter(call => call.name === 'open_pet_in_codex_chat').map(call => call.args));
-  assert.equal(typed.length, 1, 'a double click opens the chat once');
-  assert.equal(typed[0].threadId, CALLING); assert.equal(typed[0].cwd, 'C:/UI fixture only/calling');
-  assert.ok(typed[0].prompt.includes(`petId=${typed[0].petId}, petRevision=${typed[0].expectedRevision}`));
-  assert.ok(typed[0].prompt.includes('이 채팅에서 앞서 요청한 일을 이 펫으로'), 'without extra text the pet takes over the request already in the chat');
-  assert.equal(await chatPage.evaluate(() => window.__uiTest.calls.some(call => /continue_pet|open_pet_in_codex$|apply_pet|connect_ai|submit|send|execute/.test(call.name))), false,
-    'it only types into the calling chat: never queues or sends, opens another chat, or reconnects (which would forget the calling chat)');
-  // A request too long for the link falls back to copying, as for a new chat.
+  const queued = await chatPage.evaluate(() => window.__uiTest.calls.filter(call => call.name === 'continue_pet_in_codex_chat').map(call => call.args));
+  assert.equal(queued.length, 1, 'a double click queues exactly once');
+  assert.equal(queued[0].threadId, CALLING); assert.equal(queued[0].cwd, 'C:/UI fixture only/calling');
+  assert.ok(queued[0].prompt.includes(`petId=${queued[0].petId}, petRevision=${queued[0].expectedRevision}`));
+  assert.ok(queued[0].prompt.includes('이 채팅에서 앞서 요청한 일을 이 펫으로'), 'without extra text the pet takes over the request already in the chat');
+  assert.equal(await chatPage.evaluate(() => window.__uiTest.calls.some(call => /open_pet_in_codex|apply_pet|connect_ai|submit|send|execute/.test(call.name))), false,
+    'the send never also opens a prefilled composer, creates a chat, or reconnects');
+  const callingImage = path.join(screenshotDir, 'ux-v2-calling-chat.png'); await chatPage.screenshot({ path: callingImage, fullPage: true, animations: 'disabled' }); images.push(callingImage);
+  // A request too long for the queue falls back to copying, as for a new chat.
   await chatFlow.getByLabel('펫에게 맡길 일', { exact: true }).fill('추가 조건');
   await chatPage.waitForFunction(() => window.__uiTest.onboardingActive === true);
   await chatPage.evaluate(() => { window.__uiTest.chatPromptTooLong = true; });
   await startHere.click();
   await chatFlow.getByText('쓸 Codex 채팅에 붙여넣고 보내세요.', { exact: true }).waitFor();
   assert.ok((await chatPage.evaluate(() => window.__uiTest.clipboard)).includes('추가 조건'));
-  const callingImage = path.join(screenshotDir, 'ux-v2-calling-chat.png'); await chatPage.screenshot({ path: callingImage, fullPage: true, animations: 'disabled' }); images.push(callingImage);
+
   await chatPage.close();
 
   // A pet recommended for a linked chat: the chat's request is shown, and start applies the pet to that chat.
@@ -403,6 +404,6 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   assert.deepEqual(recCalls.filter(call => call.name === 'apply_pet_link_template').map(call => call.args.target.threadId), [R]);
   assert.equal(recCalls.some(call => /continue_pet|open_pet_in_codex|submit|send|execute/.test(call.name)), false, 'applying never sends the request for the user');
   await recPage.close();
-  checks.push('calling chat: pet choice alone types the request into the chat that ran $autopets, once, with a save/type status line, no queue/send, no reconnect and no new chat; too-long requests are copied; a recommended chat shows its request and start applies only to that chat without sending');
+  checks.push('calling chat: start queues the request once in the calling chat under a double click; selecting the pet alone sends nothing; too-long requests are copied; a recommended chat shows its request and start applies only to that chat without sending');
   return images;
 };

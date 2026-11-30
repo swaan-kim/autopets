@@ -4,6 +4,8 @@
 
 좋은 스킬과 작업 설정을 펫에 저장하고, 쓰던 Codex 채팅에서 일을 맡기고 이어가는 Windows 앱입니다. 할 일은 Codex에서, 펫 선택·설정·상태 확인·채팅 복귀는 앱에서 합니다.
 
+Windows용 Codex에서 AutoPets를 부른 뒤 펫을 고르고 **이 채팅에서 시작**을 누르면 표시된 채팅으로 요청을 보냅니다. 채팅이 응답 중이면 요청은 대기열에서 기다립니다. 새 채팅을 여는 경우에는 입력된 요청을 확인하고 직접 보내세요.
+
 Codex는 쓰지만 스킬·설정 선택이 낯선 사용자를 위해 만듭니다. 행사·캠페인 업무를 반복하는 마케팅·운영 담당자가 첫 사용자 가설입니다.
 
 [설치 안내](INSTALL.md) · [Windows 개발 미리보기](https://github.com/swaan-kim/autopets/releases) · [실제 검증 기록](docs/testing/copy-free-installed-20261021.md) · [남은 계획](docs/roadmap/mvp-execution.md)

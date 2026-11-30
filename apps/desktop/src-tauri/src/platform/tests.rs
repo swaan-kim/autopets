@@ -16,6 +16,11 @@ fn explicit_second_pet_can_reopen_without_a_legacy_hook_assignment() {
     assert!(pet_has_content(&snapshot, second.slot));
     assert!(!pet_has_content(&snapshot, 2));
     assert!(!pet_has_content(&snapshot, 3));
+    // After restart both links are remembered. Reconnecting B must only show B.
+    let mut restored = Store::new(dir.path()).unwrap();
+    restored.pet_link_request(Request::Connect { target: second.target.clone() }).unwrap();
+    assert!(!pet_has_content(&restored.snapshot(), first.slot));
+    assert!(pet_has_content(&restored.snapshot(), second.slot));
     store.pet_link_request(Request::Disconnect { target: a, expected_revision: first.revision }).unwrap();
     assert!(!pet_has_content(&store.snapshot(), first.slot));
     assert!(pet_has_content(&store.snapshot(), second.slot));

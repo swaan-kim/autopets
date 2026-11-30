@@ -53,7 +53,7 @@ type ComposerDraft = { task: string; audience: string; message: string; draft: P
   prompt: string; copied: boolean; manualCopy: boolean; notice: string; handoff: Handoff | null; reuseTarget: PetLink['target'] | null; newTask: boolean; presentation: PresentationPreferences };
 
 const CODEX_OPENED = 'Codex 새 채팅을 열었어요. 입력칸의 요청을 확인하고 보내 주세요.';
-const CHAT_OPENED = 'Codex 채팅을 열었어요. 입력칸의 요청을 확인하고 보내 주세요.';
+const CHAT_SENT = '이 채팅에 요청을 보냈어요. 진행 중인 대화가 끝나면 펫이 시작해요.';
 // Start choices the viewer made last time. UI-only: never chat contents or requests.
 type StartHost = 'codex' | 'claude';
 type StartPrefs = { version: 1; host?: StartHost; profile?: 'light' | 'standard' | 'careful'; codexConnectOk?: boolean; claudeInstallOpened?: boolean };
@@ -292,26 +292,27 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
     step(2);
     if (await openInCodex(pet, uiPetStartPrompt(pet, task, { audience, message, newTask, presentation }))) step(3); else setProgress(null);
   });
-  // Start in the chat that ran `$autopets` ("현재 채팅에서 계속하기"): that chat opens with the
-  // request typed into its composer; the user presses send. No connect step here: the chat's own
-  // `$autopets` call already connected it, and reconnecting would forget which chat called.
+  // Send only to the exact chat shown beside the start button.
   const startInChat = (confirmed = false) => run(async () => {
-    const chat = setupChat;
+    const chat = setupChat ?? target?.target;
     if (!chat) throw Error('setup-chat-unavailable');
     if (otherChatSelected && !confirmed) { setConfirmChat(true); return; }
     setConfirmChat(false);
-    setProgress({ steps: ['펫 저장', '채팅 열기'], done: 0 });
+    setProgress({ steps: ['펫 저장', '채팅에 전송'], done: 0 });
     const pet = await save(); step(1);
     const value = uiPetStartPrompt(pet, task, { audience, message, newTask, presentation });
-    try { await command('open_pet_in_codex_chat', { petId: pet.id, expectedRevision: pet.revision, prompt: value, threadId: chat.threadId, cwd: chat.cwd }); }
+    try { await command('continue_pet_in_codex_chat', { petId: pet.id, expectedRevision: pet.revision, prompt: value, threadId: chat.threadId, cwd: chat.cwd }); }
     catch (cause) {
-      if (/prompt-too-long/.test(String(cause))) { await copy(value, pet); setProgress(null); return; }
+      setProgress(null);
+      if (/already-delivered/.test(String(cause))) { setNotice('이미 이 채팅에 보낸 요청이에요.'); return; }
+      if (/codex-queue-(?:timeout|unconfirmed)/.test(String(cause))) { setError('전송 결과를 확인할 수 없어요. 같은 요청을 다시 보내기 전에 채팅을 확인해 주세요.'); return; }
+      if (/request-too-long|codex-cli-unavailable|codex-queue-unsupported/.test(String(cause))) { await copy(value, pet); return; }
       if (/setup-chat-(?:changed|unavailable)/.test(String(cause))) { setError('펫을 부른 Codex 채팅이 바뀌었어요. 이어서 할 채팅에서 /오토펫을 다시 불러 주세요.'); return; }
       throw cause;
     }
     setPrompt(value); setManualCopy(false); setCopied(false);
     setHandoff({ petId: pet.id, petRevision: pet.revision, previousRuns: links.filter(link => link.run).map(link => JSON.stringify([link.target, link.run!.id])) });
-    setNotice(CHAT_OPENED);
+    setNotice(CHAT_SENT);
     step(2);
   });
   // Start in Claude: the connector's own actions. Until its install window was opened once, install first.
@@ -502,7 +503,7 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
     || (startMode === 'apply' && Boolean(targetBlocker))
     || (startMode === 'chat' && disconnected);
   const startLabel = startMode === 'chat' || startMode === 'apply' ? '이 채팅에서 시작' : startMode === 'claude' ? 'Claude에서 시작' : 'Codex에서 시작';
-  const runStart = () => startMode === 'chat' ? startInChat() : startMode === 'apply' ? apply() : startMode === 'claude' ? startInClaude() : startInCodex();
+  const runStart = () => recommendedHere && target ? apply() : startMode === 'chat' || startMode === 'apply' ? startInChat() : startMode === 'claude' ? startInClaude() : startInCodex();
   // Connecting changes Codex's own settings, so it is confirmed once (the first-time question counts).
   const start = () => {
     if (working.current) return;
@@ -579,11 +580,11 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
         {recommendedHere ? <section className="composer-recommended-request" data-agent-id="pet-selection.composer.recommended-request" aria-label="Codex 채팅에서 온 요청">
           <small>Codex 채팅에서 온 요청</small><p>{task}</p>
         </section>
-          : startMode === 'chat' ? <>
-            <p className="pet-start-hint">요청을 이 채팅에 넣어요. 채팅에서 보내기를 눌러 주세요.</p>
+          : startMode === 'chat' || startMode === 'apply' ? <>
+            <p className="pet-start-hint">시작을 누르면 위 채팅으로 펫 요청을 바로 보내요.</p>
             {taskField('더 알려 줄 내용 (선택)', `${entry.inputLabel} (선택)`)}
           </>
-          : startMode === 'apply' ? <p className="pet-start-hint">이 채팅에 펫을 적용해요. 맡길 일은 채팅에서 말해 주세요.</p>
+
           : startMode === 'claude' ? <p className="pet-start-hint">펫 설정을 연결한 뒤 Claude 새 대화에서 일을 맡겨 주세요.</p>
           : taskField(entry.inputLabel, undefined, true)}
         {!featuredExample && formatOptions}
@@ -592,10 +593,14 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
         {!featuredExample && useLimit}
         {!setupChat && !target && <fieldset className="composer-profile-choice composer-profiles pet-start-host" data-agent-id="pet-selection.composer.host" disabled={busy}><legend>시작할 곳</legend><div>{([['codex', 'Codex'], ['claude', 'Claude']] as const).map(([id, label]) => <label key={id}><input type="radio" name="pet-start-host" aria-label={label} checked={host === id} onChange={() => { updatePrefs({ host: id }); setProgress(null); setPendingChoice(null); }} /><span><strong>{label}</strong></span></label>)}</div></fieldset>}
         <div className="composer-action pet-start-action" data-agent-id="pet-selection.composer.action" data-next={startMode}>
-          {startMode === 'apply' && confirmedTarget ? <section className="composer-applied" data-agent-id="pet-selection.composer.applied" aria-label="펫 적용 확인"><PetTaskReturn link={confirmedTarget} disconnected={disconnected} /></section>
+          {startMode === 'apply' && recommendedHere && confirmedTarget ? <section className="composer-applied" data-agent-id="pet-selection.composer.applied" aria-label="펫 적용 확인"><PetTaskReturn link={confirmedTarget} disconnected={disconnected} /></section>
             : busy && progress ? <p className="pet-start-progress" role="status">{progressLine}</p>
             : <button className="button primary pet-start-button" data-agent-id="pet-selection.composer.start" disabled={startDisabled} onClick={start}>{startLabel}<span aria-hidden="true">{startMode === 'chat' ? '→' : '↗'}</span></button>}
         </div>
+        {startMode === 'apply' && !recommendedHere && !busy && <div className="composer-target-action">
+          {confirmedTarget ? <section className="composer-applied" aria-label="펫 적용 확인"><PetTaskReturn link={confirmedTarget} disconnected={disconnected} /></section>
+            : <button className="text-button" data-agent-id="pet-selection.composer.apply" disabled={startDisabled} onClick={() => void apply()}>펫 설정만 적용</button>}
+        </div>}
         {!busy && progress && <p className="pet-start-progress" data-complete={progress.done === progress.steps.length}>{progressLine}</p>}
         {pendingChoice === 'host' && <div className="pet-start-choice" role="group" aria-label="어디서 시작할까요?">
           <p><strong>어디서 시작할까요?</strong> 고른 곳을 기억해요. 위의 ‘시작할 곳’에서 언제든 바꿀 수 있어요.</p>
@@ -608,8 +613,8 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
         </div>}
         {connectBlocked && <div className="composer-feedback" role="alert"><p>Codex 연결이 아직 준비되지 않았어요. 연결 설정에서 Codex를 확인해 주세요.</p><button className="text-button" onClick={onConnection}>연결 설정 열기</button></div>}
         {isDesktop && setupChat && confirmChat && target && <section className="composer-chat-continue" data-agent-id="pet-selection.composer.continue-chat.status" aria-label="현재 채팅에서 계속하기">
-          <div className="composer-chat-confirm" role="alert"><p>선택한 채팅({shortChat(target.target)})이 아니라 Pet을 호출한 채팅({shortChat(setupChat)})에 넣어요. 이 채팅으로 할까요?</p>
-            <button className="button secondary" disabled={busy} onClick={() => void startInChat(true)}>이 채팅에 넣기</button><button className="text-button" disabled={busy} onClick={() => setConfirmChat(false)}>취소</button></div>
+          <div className="composer-chat-confirm" role="alert"><p>선택한 채팅({shortChat(target.target)})이 아니라 Pet을 호출한 채팅({shortChat(setupChat)})에 보내요. 이 채팅으로 보낼까요?</p>
+            <button className="button secondary" disabled={busy} onClick={() => void startInChat(true)}>이 채팅에 보내기</button><button className="text-button" disabled={busy} onClick={() => setConfirmChat(false)}>취소</button></div>
         </section>}
         {messages}
         {newRecords.length > 0 && <p className="composer-observed" role="status">새 작업 기록을 채팅에서 확인해 주세요.</p>}
@@ -632,7 +637,7 @@ export function UiPetStudio({ links, jobs = [], recommendations = [], recommenda
             {targetBlocker && <p className="composer-target-blocker" role="status">{targetBlocker}</p>}
           </section>}
           {/* Where the main screen shows no request field, it is here for "요청만 복사". */}
-          {(recommendedHere || startMode === 'apply') && <div className="composer-copy-fallback">{taskField(recommendedHere ? '요청 고치기' : '복사할 요청', entry.example)}</div>}
+          {recommendedHere && <div className="composer-copy-fallback">{taskField(recommendedHere ? '요청 고치기' : '복사할 요청', entry.example)}</div>}
           {entry.id === 'ui-webpage' && <section className="composer-brief"><label>보는 사람<input aria-label="페이지를 볼 사람" value={audience} maxLength={160} disabled={busy} onChange={event => { setAudience(event.target.value); invalidateRequest(); setProgress(null); }} /></label><label>꼭 알릴 내용<input aria-label="꼭 알릴 내용" value={message} maxLength={160} disabled={busy} onChange={event => { setMessage(event.target.value); invalidateRequest(); setProgress(null); }} /></label></section>}
           {entry.id === 'ui-webpage' && <label className="composer-figma"><span>Figma 시안 활용</span><input type="checkbox" aria-label="Figma 시안 활용" checked={figma} disabled={busy} onChange={event => editDraft({ ...draft, features: { figmaDesign: event.target.checked } })} /></label>}
           {figma && <a href={FIGMA_GUIDE} target="_blank" rel="noreferrer">Figma 연결 안내 ↗</a>}
