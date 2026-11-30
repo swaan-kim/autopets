@@ -23,12 +23,12 @@ export function explicitPetMotion(link: PetLink, disconnected = false): PetMotio
   return 'idle';
 }
 export function explicitPetStatus(link: PetLink, disconnected = false): string {
-  if (disconnected || !link.connected) return '연결 확인 필요';
-  if (link.run?.trackingClosed) return '추적 종료';
+  if (disconnected || !link.connected) return '연결이 끊겼어요';
+  if (link.run?.trackingClosed) return '지켜보기를 멈췄어요';
   if (!link.enabled && !link.run) return '펫 도움 꺼짐';
   if (!link.run) return '작업 대기';
   if (link.run.state === 'requested' || link.run.state === 'working') return link.run.profile === 'plan' ? '계획 중' : '작업 중';
-  const labels = { returned: '결과 확인', waiting: '계획 확인 필요', complete: '완료', failed: '작업 확인 실패', unknown: '실행 상태 확인 필요' };
+  const labels = { returned: '결과 확인', waiting: '계획 확인 필요', complete: '완료', failed: '문제가 생겼어요', unknown: '상태를 확인하지 못했어요' };
   return labels[link.run.state];
 }
 export function ExplicitPet({ link, disconnected = false, onHide, onNewTask, showPet = true, compact = false }: { link: PetLink; disconnected?: boolean; onHide?: () => void; onNewTask?: (link: PetLink) => void; showPet?: boolean; compact?: boolean }) {
@@ -110,7 +110,7 @@ export function ExplicitPet({ link, disconnected = false, onHide, onNewTask, sho
         {unresolved && <button className="text-button" disabled={action.busy || disconnected} onClick={() => setClosing(true)}>추적 정리</button>}
       </div>
       {closing && unresolved && <div role="group" aria-label="펫 작업 추적 정리"><p>이 펫의 추적만 종료해요. Codex 작업은 계속 실행 중일 수 있어요. 새 작업을 맡기기 전에 Codex에서 확인해 주세요.</p>
-        <button disabled={action.busy} onClick={() => { setClosing(false); void action.run('close_pet_tracking', { target: link.target, expectedRevision: link.revision, requestId: link.run!.id }); }}>이 작업 추적 종료</button>
+        <button disabled={action.busy} onClick={() => { setClosing(false); void action.run('close_pet_tracking', { target: link.target, expectedRevision: link.revision, requestId: link.run!.id }); }}>이 작업 그만 지켜보기</button>
         <button onClick={() => setClosing(false)}>계속 추적</button></div>}
       <small>채팅에서 직접 맡긴 펫 작업만 표시해요. 훅 자동화는 사용하지 않아요.</small>
     </div></details>

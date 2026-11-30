@@ -7,7 +7,7 @@ export function dueAttention(session: Session, now: number) {
 }
 
 export function status(session: Session, now: number, disconnected = false) {
-  if (disconnected) return { kind: 'unknown', text: '브리지 연결 확인 필요' };
+  if (disconnected) return { kind: 'unknown', text: '연결이 끊겼어요' };
   if (session.connection === 'unknown') return { kind: 'unknown', text: '최근 상태 확인 필요' };
   if (session.connection === 'ended') return { kind: 'unknown', text: '작업 연결 종료' };
   const attention = dueAttention(session, now);
