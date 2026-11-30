@@ -232,3 +232,29 @@
 .sample-review-again b { display: grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: #fbeee2; color: #a8541a; font-size: 12px; }
 /* The small card on the list keeps to the headline parts. */
 .role-result-preview :is(.sample-note-rows, .sample-summary, .sample-review-again) { display: none; }
+
+/* The authored output should look like an artifact, not a description of a feature. */
+.sample-output { --sample-surface: #f6f5f0; --sample-line: #dedfd8; }
+.sample-travel-plan { --sample-surface: #f3f6f5; --sample-line: #cbdad7; }
+.sample-study-helper { --sample-surface: #f3f5f7; --sample-line: #d9e1e9; }
+.result-sample-art { font-variant-numeric: tabular-nums; }
+.sample-heading { gap: 4px; }
+.sample-first-task { background: #2b5244; }
+.sample-day-footer { display: grid; gap: 7px; }
+.sample-day-caption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: clamp(10px, 2.8cqi, 14px); color: var(--sample-accent); }
+.sample-day-caption small { color: #52605e; font-size: inherit; font-weight: 400; }
+.sample-day-footer .sample-budget { height: clamp(9px, 2.8cqi, 16px); }
+.sample-study-pair > span { border: 1px solid var(--sample-line); }
+.sample-study-pair > span:last-child { background: #e6ecf3; }
+.sample-summary { border-left: 3px solid var(--sample-accent); border-radius: 0 8px 8px 0; background: #fff; }
+.sample-review-score > span { border: 1px solid var(--sample-line); }
+.sample-review-score > [data-again] { background: #f7eee3; border-color: #e9d8c7; }
+.sample-score-total { font-size: .48em; letter-spacing: -.03em; color: #718176; }
+.sample-review-again { gap: 5px; }
+.sample-review-again > span { min-width: 0; }
+.sample-review-again > span > span { min-width: 0; }
+.sample-review-track { padding: 6px 0 0; }
+.example-flow { box-shadow: none; background: #f7f7f5; gap: 12px; }
+.example-result { box-shadow: none; }
+.example-done { border-radius: 6px; background: #eef3ef; }
+.example-flow .example-result-head > small { font-weight: 600; }
