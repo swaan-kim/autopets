@@ -11,7 +11,7 @@ export function PetHome({ active, connectedCount, onBrowse, children }: {
   return <section className="pet-home" aria-label="펫과 시작하기" data-agent-scope="home" data-agent-id="home.root">
     <div className="pet-home-start">
       <button type="button" className="pet-home-greeting" aria-label="펫에게 인사하고 펫 고르기" data-agent-id="home.greeting" onClick={react}>
-        <CompanionPet state="idle" paused={!active} interaction={interaction} />
+        <CompanionPet state="idle" paused={!active} interaction={interaction} soft />
       </button>
       <h1 data-agent-id="home.title">어떤 펫과 일할까요?</h1>
       <p className="pet-home-intro" id="home-codex-hint" data-agent-id="home.intro">펫을 고르고, 할 일은 쓰던 Codex에서 말해요.</p>

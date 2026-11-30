@@ -70,7 +70,7 @@ export function usePetTaskReturn(link: PetLink) {
     } catch (cause) {
       if (live(at)) {
         const changed = String(cause).includes('pet-revision-changed') || String(cause).includes('pet-target-mismatch');
-        setNotice(changed ? '연결 정보가 바뀌었어요. 현재 펫을 다시 확인하거나 작업 ID로 찾아주세요.' : 'Codex 작업을 열지 못했어요. 작업 ID로 직접 찾아주세요.');
+        setNotice(changed ? '연결 정보가 바뀌었어요. 현재 펫을 다시 확인하거나 작업 번호로 찾아주세요.' : 'Codex 작업을 열지 못했어요. 작업 번호로 직접 찾아주세요.');
         setFailed(true);
       }
     } finally {
@@ -79,8 +79,8 @@ export function usePetTaskReturn(link: PetLink) {
     }
   };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(link.target.threadId); if (mounted.current) setCopyNotice('작업 ID를 복사했어요. Codex에서 같은 작업을 찾아주세요.'); }
-    catch { if (mounted.current) setCopyNotice('복사하지 못했어요. 아래 작업 ID를 직접 선택해 주세요.'); }
+    try { await navigator.clipboard.writeText(link.target.threadId); if (mounted.current) setCopyNotice('작업 번호를 복사했어요. Codex에서 같은 작업을 찾아주세요.'); }
+    catch { if (mounted.current) setCopyNotice('복사하지 못했어요. 아래 작업 번호를 직접 선택해 주세요.'); }
   };
   return { supported, busy, notice, failed, opened, copyNotice, open, copy };
 }
@@ -92,8 +92,8 @@ function PetTaskReturnAction({ link, disconnected }: { link: PetLink; disconnect
     {notice && <p className="explicit-return-notice" role={failed ? 'alert' : 'status'}>{notice}</p>}
     {(!supported || failed) && <div className="explicit-return-fallback">
       {!supported && <p>지금은 앱에서 바로 열 수 없어요. Codex에서 같은 작업을 찾아주세요.</p>}
-      <button className="text-button" onClick={() => void copy()}>작업 ID 복사</button>
-      <code tabIndex={0} aria-label="Codex 작업 ID">{link.target.threadId}</code>
+      <button className="text-button" onClick={() => void copy()}>작업 번호 복사</button>
+      <code tabIndex={0} aria-label="Codex 작업 번호">{link.target.threadId}</code>
       {copyNotice && <p role="status">{copyNotice}</p>}
     </div>}
   </div>;

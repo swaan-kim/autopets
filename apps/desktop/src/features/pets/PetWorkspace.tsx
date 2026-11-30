@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { PetJob, PetLink, SavedPet } from '@autopets/contracts/types';
 import { PetJobList } from './PetJobs';
 import { ResearchSkills } from './ResearchSkills';
-import { petCatalog, allPetCatalog, catalogFor, type PetCatalogEntry } from './petCatalog';
+import { petCatalog, listedPetCatalog, allPetCatalog, catalogFor, type PetCatalogEntry } from './petCatalog';
 import { TaskPetArt } from './TaskPetArt';
 import { FavoriteButton } from './PetIntroduction';
 import { ExplicitPet } from './ExplicitPet';
@@ -95,7 +95,7 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
               </div>
             </div>
             <div className="workspace-role-grid">
-              {petCatalog.filter(entry => category === 'all' || entry.category === category).map(entry => (
+              {listedPetCatalog.filter(entry => category === 'all' || entry.category === category).map(entry => (
                 <article className="workspace-role-card" key={entry.id} data-role={entry.id} data-agent-id={`pet-selection.role.${entry.id}`}>
                   <FavoriteButton selected={favorites.includes(`template:${entry.id}`)} label={`${entry.name} 즐겨찾기`} onClick={() => onFavorite(`template:${entry.id}`)} />
                   <button className="workspace-role-select" data-agent-id={`pet-selection.role.${entry.id}.choose`} aria-label={`${entry.name} 펫 선택`} onClick={() => choose(entry)}>

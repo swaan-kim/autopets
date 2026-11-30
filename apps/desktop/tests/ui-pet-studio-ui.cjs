@@ -8,14 +8,18 @@ const showMore = openPetSettings;
 exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, screenshotDir, checks }) => {
   const base = { ...structuredClone(fixture), sessions: [], slots: [], petLinks: [], setup: { version: 1, hosts, connectionMode: 'explicit-pet', connections: [{ hostId: 'codex-windows-local', configured: true, settingsVerified: { model: false, reasoning: false, submission: false } }] } };
   const images = [];
-  for (const entry of catalog) {
+  { const page = await newPage({ width: 992, height: 688 }); await mockBridge(page, base); await page.goto(origin); await openCatalog(page);
+    assert.equal(await page.getByRole('button', { name: '하루 정리 펫 선택', exact: true }).count(), 0, 'an unlisted pet has no card');
+    await page.close(); }
+  // 하루 정리 is no longer offered when picking a pet (it stays usable once saved), so it has no card.
+  for (const entry of catalog.filter(item => item.id !== 'daily-plan')) {
     const page = await newPage({ width: 992, height: 688 }); await mockBridge(page, base); await page.goto(origin); await openCatalog(page);
     await page.getByRole('button', { name: entry.category === 'daily' ? '일상' : '업무', exact: true }).click();
     // The same authored example is shown on the card, in the detail screen and enlarged (#82).
     const card = page.getByRole('button', { name: `${entry.name} 펫 선택`, exact: true });
     const artwork = node => {
-      const portfolio = node.querySelector('.portfolio-example');
-      if (portfolio) return portfolio.dataset.device + portfolio.textContent;
+      const web = node.querySelector('.web-example');
+      if (web) return web.dataset.device + (web.querySelector('img')?.getAttribute('src') ?? '');
       return node.querySelector('.cafe-print, .report-slide, .result-sample-art, .sample-travel-cover')?.textContent
         ?? node.querySelector('[data-sample-kind]')?.textContent;
     };
@@ -74,12 +78,16 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     const sectionArtwork = await preview.evaluate(artwork);
     assert.notEqual(sectionArtwork, cardArtwork, 'the second view shows a different part of the example');
     if (entry.id === 'ui-webpage') {
-      assert.equal(await preview.locator('.portfolio-example').getAttribute('data-device'), 'mobile');
-      assert.deepEqual(await preview.locator('.portfolio-projects > span > b').allTextContents(), ['물결 전시', '잔향 EP']);
+      assert.equal(await preview.locator('.web-example').getAttribute('data-device'), 'mobile');
+      assert.ok((await preview.locator('.web-example img').getAttribute('src')).endsWith('/mobile.webp'), 'the phone page shows the phone render of the same page');
+      assert.equal(await preview.locator('.web-example img').evaluate(image => image.complete && image.naturalWidth > 0), true, 'the page render loads');
     }
     if (entry.id === 'study-helper') {
-      const question = preview.getByText('책을 읽고 영화를 포기했다면?', { exact: true });
-      const answer = preview.getByText('영화에서 얻었을 즐거움이 기회비용이에요.', { exact: true });
+      // The first question is shown worked out, the way the pet asks it: four choices, one marked.
+      assert.equal(await preview.locator('.sample-choice li').count(), 4);
+      assert.deepEqual(await preview.locator('.sample-choice li[data-correct]').allTextContents(), ['②영화에서 얻었을 즐거움정답']);
+      const question = preview.getByText('친구를 만나려고 한 시간 일하는 걸 포기했다면?', { exact: true });
+      const answer = preview.getByText('시급이 1만 원이었다면, 일을 해서 받을 수 있던 1만 원이 기회비용이에요.', { exact: true });
       assert.equal(await answer.isVisible(), false, 'the practice answer stays hidden until asked for');
       await question.press('Enter');
       assert.equal(await answer.isVisible(), true);
@@ -134,7 +142,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   const selectWeb = () => chooseRole(page, '웹페이지 만들기');
   const count = name => page.evaluate(name => window.__uiTest.calls.filter(call => call.name === name).length, name);
   const capture = async name => { const file = path.join(screenshotDir, `ux-v2-${name}.png`); await page.screenshot({ path: file, fullPage: true, animations: 'disabled' }); images.push(file); };
-  assert.equal(await page.locator('.workspace-role-card').count(), catalog.length);
+  assert.equal(await page.locator('.workspace-role-card').count(), catalog.length - 1, 'every pet has a card except the unlisted one');
   assert.equal(await page.getByRole('button',{name:'펫 고르기',exact:true}).getAttribute('aria-current'),'page');
   assert.deepEqual(await page.locator('.app-header > nav .nav-text').allTextContents(),['펫 고르기','내 작업']);
   assert.equal(await page.locator('.pet-journey').count(), 0);
@@ -161,7 +169,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   await openCopy(flow);
   await flow.getByLabel('펫에게 맡길 일',{exact:true}).fill('학과 행사 소개\n날짜와 프로그램 포함');
   await leaveComposer(flow); await dismissRoleDetail(page);
-  await page.getByRole('button',{name:'일상',exact:true}).click(); await chooseRole(page, '하루 정리');
+  await page.getByRole('button',{name:'일상',exact:true}).click(); await chooseRole(page, '여행 일정');
   await leaveComposer(flow); await dismissRoleDetail(page); await page.getByRole('button',{name:'업무',exact:true}).click(); await selectWeb();
   assert.ok((await flow.locator('.pet-start-summary').innerText()).includes('Codex · 표준'),'the folded summary shows the kept help style');
   await showMore(flow);

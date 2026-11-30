@@ -41,7 +41,7 @@ function UnassignedPetButton({ index, expanded, onToggle, gesture, recommended =
   return <button className="pet-hit" aria-expanded={expanded} aria-label={`${PET_NAMES[index]} · 작업 카드 열기${recommended ? ' · 펫 추천 있음' : ''}${markLabel}`} title={moveHint} onClick={onToggle} {...gesture.handlers}
     onPointerDown={event => { gesture.handlers.onPointerDown(event); if (event.button === 0) react(); }}
     onKeyDown={event => { if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) react(); }}>
-    <span className="overlay-idle-pet"><CompanionPet state={state} runKey={runKey} interaction={interaction} motionInput={gesture.motion} /></span>
+    <span className="overlay-idle-pet"><CompanionPet state={state} runKey={runKey} interaction={interaction} motionInput={gesture.motion} soft /></span>
     {recommended && <span className="pet-recommendation-dot below-menu" aria-hidden="true">추천</span>}
     {mark}
   </button>;
@@ -92,7 +92,7 @@ export function PetOverlay({ snapshot, index, error, assistance, workflow }: { s
   const helpTask = assistance.snapshot.tasks.find(task => identityKey(task.identity) === taskKey);
   const workflowTask = workflow.snapshot.tasks.find(task => identityKey(task.identity) === taskKey);
   const disconnected = Boolean(error) || (isDesktop && !snapshot.connectionPath);
-  const view = session ? status(session, snapshot.now, disconnected) : { kind: 'idle', text: disconnected ? '연결 확인 필요' : snapshot.setup?.phase === 'connecting' ? '채팅 연결 대기' : '작업 연결 전' };
+  const view = session ? status(session, snapshot.now, disconnected) : { kind: 'idle', text: disconnected ? '연결이 끊겼어요' : snapshot.setup?.phase === 'connecting' ? '채팅 연결 대기' : '작업 연결 전' };
   const attention = session ? dueAttention(session, snapshot.now) : null;
   // A connected Codex chat needs the user, or its requested work finished. The bubble opens by
   // itself once per new notice, only while the pet is out and its card is closed. It never takes
@@ -183,7 +183,7 @@ export function PetOverlay({ snapshot, index, error, assistance, workflow }: { s
       ? current.phase === 'connecting' ? { ...current, phase: 'failed' } : null : current), summon.phase === 'connecting' ? 30000 : summon.phase === 'connected' ? 3000 : 8000);
     return () => clearTimeout(timer);
   }, [summon]);
-  const summonText = summon?.phase === 'connecting' ? 'Codex 연결 중…' : summon?.phase === 'connected' ? 'Codex 채팅과 연결됨' : summon ? 'Codex 연결 확인 필요' : '';
+  const summonText = summon?.phase === 'connecting' ? 'Codex 연결 중…' : summon?.phase === 'connected' ? 'Codex 채팅과 연결됨' : summon ? 'Codex 연결이 끊겼어요' : '';
   const summonStatus = summon && <span className={`floating-status summon ${summon.phase}`} role="status" title={summonText}>{summonText}</span>;
   const codexStatus = marked && <span className={`floating-status codex-${isAsk(marked) ? 'ask' : 'done'}`} title={marked.summary}>{attentionStatus(marked)}</span>;
   const noticeBubble = noticeOpen && bubble && <AttentionBubble item={bubble} more={notices.length - 1} onDone={closeBubble} />;
@@ -260,7 +260,14 @@ export function PetOverlay({ snapshot, index, error, assistance, workflow }: { s
       {reviewPanel}
       {expanded && <div className="quick-card-stack">{noticeCard}{offered && <PetRecommendationCard item={offered} compact />}<PetJobList jobs={jobs} compact /><PetPopup link={explicit} disconnected={disconnected} onHide={tuckAway} review={review} onReviewFilled={reviewFilled} /></div>}
       <div className="floating-pet">
-        <button className="pet-hit" aria-label={`${explicit.template.name} 메뉴${offered?.state === 'shown' ? ' · 펫 추천 있음' : ''}${markLabel}${reviewPet && review.due > 0 ? ` · 복습 ${review.due}개` : ''}`} aria-expanded={expanded} title={moveHint} onClick={() => setExpanded(!expanded)} {...gesture.handlers}><TaskPetArt entry={catalogFor(explicit.template)} paused={!active} motion={explicitPetMotion(explicit, disconnected)} state={companionState(explicit, disconnected)} runKey={companionRunKey(explicit)} interactive={active} motionInput={gesture.motion} />{offered?.state === 'shown' && <span className="pet-recommendation-dot" aria-hidden="true">추천</span>}{mark}{reviewPet && review.due > 0 && <span className="pet-review-badge" aria-hidden="true">{review.due}</span>}</button>
+        <button className="pet-hit" aria-label={`${explicit.template.name} 메뉴${offered?.state === 'shown' ? ' · 펫 추천 있음' : ''}${markLabel}${reviewPet && review.due > 0 ? ` · 복습 ${review.due}개` : ''}`} aria-expanded={expanded} title={moveHint} onClick={() => setExpanded(!expanded)} {...gesture.handlers}>
+          <TaskPetArt entry={catalogFor(explicit.template)} paused={!active} motion={explicitPetMotion(explicit, disconnected)}
+            state={companionState(explicit, disconnected)} runKey={companionRunKey(explicit)} interactive={active}
+            motionInput={gesture.motion} soft />
+          {offered?.state === 'shown' && <span className="pet-recommendation-dot" aria-hidden="true">추천</span>}
+          {mark}
+          {reviewPet && review.due > 0 && <span className="pet-review-badge" aria-hidden="true">{review.due}</span>}
+        </button>
         <span className="floating-label" title={`${explicit.template.name} · Codex`}>{explicit.template.name}</span>{summonStatus || reviewStatus || codexStatus || <PetBubble notice={offered ? null : reportedNotice} onOpen={openReported}><span className={`floating-status ${offered ? 'recommend' : ''}`} title={floatingStatus}>{floatingStatus}</span></PetBubble>}
       </div></div>;
   }
@@ -297,12 +304,12 @@ export function PetOverlay({ snapshot, index, error, assistance, workflow }: { s
           const target = returnTarget.current;
           returning.current = true;
           try { const message = await returnToTask(session); if (returnTarget.current === target) setNotice(message); }
-          catch (cause) { if (returnTarget.current === target) setNotice(`${String(cause)} 작업 ID: ${session.id}`); }
+          catch (cause) { if (returnTarget.current === target) setNotice(`${String(cause)} 작업 번호: ${session.id}`); }
           finally { returning.current = false; }
           return;
         }
         try { await navigator.clipboard.writeText(`${session.label}\n${session.id}`); setNotice('복사했어요. Codex에서 같은 작업을 찾아주세요.'); }
-        catch { setNotice(`복사하지 못했어요. 작업 ID: ${session.id}`); }
+        catch { setNotice(`복사하지 못했어요. 작업 번호: ${session.id}`); }
       } : undefined}
       onWorkStyle={async workStyle => { if (helpTask && await action.run('set_task_work_style', { identity: helpTask.identity, workStyle, expectedRevision: helpTask.settingsRevision ?? 0 })) { await assistance.refresh(); setNotice('이 작업만 변경했어요. 다음 메시지 전달 대기 중이에요.'); } }}
       onDetails={async () => { await action.run('show_manager', { section: 'assistance', sessionId: session?.id }); }}

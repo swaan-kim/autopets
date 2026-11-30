@@ -1,4 +1,4 @@
-import { petCatalog, type PetCatalogEntry } from './petCatalog';
+import { listedPetCatalog, type PetCatalogEntry } from './petCatalog';
 
 // Local discovery only. A recommendation never saves settings or starts work.
 const keywords: Record<string, string[]> = {
@@ -15,7 +15,7 @@ const broadTerms = new Set(['문제', '정답', '설명해']);
 export function findPetCandidates(request: string): { entries: PetCatalogEntry[]; suggestedId: string | null } {
   const query = normalize(request);
   if (!query) return { entries: [], suggestedId: null };
-  const scored = petCatalog.map(entry => {
+  const scored = listedPetCatalog.map(entry => {
     const explicit = normalize(entry.name);
     const matches = (keywords[entry.id] ?? []).filter(word => query.includes(normalize(word)));
     // Names and task-specific terms are stronger than generic description words.

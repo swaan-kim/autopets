@@ -45,7 +45,7 @@ exports.runFirstSuccessChecks = async ({ newPage, mockBridge, fixture, origin, s
   await page.locator('nav').getByRole('button', { name: '펫 고르기', exact: true }).click();
   await page.getByRole('button', { name: '펫 둘러보기', exact: true }).click();
   await page.getByRole('button', { name: '일상', exact: true }).click();
-  await chooseRole(page, '하루 정리');
+  await chooseRole(page, '여행 일정');
   await openCopy(flow);
   await task.fill('가상 하루 일정을 정리해줘.');
   assert.equal(await flow.getByText(copyNotice, { exact: true }).count(), 0);

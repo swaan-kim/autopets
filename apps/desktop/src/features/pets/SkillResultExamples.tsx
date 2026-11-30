@@ -34,15 +34,15 @@ function CafeExample({ page, compact }: { page: number; compact: boolean }) {
   </span>;
 }
 
-function PortfolioExample({ mobile }: { mobile: boolean }) {
-  return <span className="portfolio-example" data-device={mobile ? 'mobile' : 'desktop'}>
-    <span className="portfolio-sheet">
-      <span className="portfolio-mast"><b>서우 스튜디오</b><span>작업 · 소개</span></span>
-      <span className="portfolio-intro"><strong>이서우의 작업실</strong><span>그래픽 디자이너 · 포스터와 음반 디자인</span></span>
-      <span className="portfolio-projects">
-        <span><span className="portfolio-piece portfolio-tide" aria-hidden="true"><i /><b>물결</b></span><b>물결 전시</b><small>전시 포스터</small></span>
-        <span><span className="portfolio-piece portfolio-record" aria-hidden="true"><i /><b>잔향</b></span><b>잔향 EP</b><small>음반 패키지</small></span>
-      </span>
+// A real page, not a drawing: these are renders of the local open-campus page in
+// public/assets/design-example-v1 (index.html), the kind of page this pet's skill is for.
+function WebExample({ mobile }: { mobile: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return <span className="web-example" data-device={mobile ? 'mobile' : 'desktop'}>
+    <span className="web-frame">
+      {!mobile && <span className="web-bar" aria-hidden="true"><i /><i /><i /><span>moru.example/open-campus</span></span>}
+      {failed ? <span className="web-fallback"><b>모루 오픈캠퍼스</b>5월 22일 토요일 · 방문 안내</span>
+        : <img src={`/assets/design-example-v1/${mobile ? 'mobile' : 'desktop'}.webp`} alt={`모루대학교 디자인학과 오픈캠퍼스 소개 페이지를 ${mobile ? '휴대폰' : 'PC'}에서 본 모습`} onError={() => setFailed(true)} />}
     </span>
   </span>;
 }
@@ -51,30 +51,38 @@ const statusRows = [
   ['메인 화면', '완료'], ['작업 목록', '완료'], ['상세 화면', '검토 중'],
 ];
 const remainingRows = [
-  ['문구 정리', '상세 화면의 버튼 이름 확정'], ['사용성 확인', '작업을 찾는 순서 점검'],
+  ['문구 정리', '상세 화면의 버튼 이름 확정', '6월 10일까지'], ['사용성 확인', '작업을 찾는 순서 점검', '6월 11일까지'],
 ];
 const scheduleRows = [
-  ['6월 10일', '상세 시안 검토'], ['6월 12일', '세 화면 최종 공유'],
+  ['6월 10일', '상세 시안 검토', '화요일'], ['6월 12일', '세 화면 최종 공유', '목요일'],
 ];
+const screens = ['메인 화면', '작업 목록', '상세 화면'];
 const slideTitles = ['팀 작업을 한눈에 보는 화면', '시안 3개 중 2개를 완성했어요', '상세 화면의 두 가지를 점검해요', '6월 12일에 세 화면을 공유해요'];
 
 function ReportSlide({ page }: { page: number }) {
   const rows = page === 1 ? statusRows : page === 2 ? remainingRows : scheduleRows;
+  const done = statusRows.filter(([, value]) => value === '완료').length;
+  // Each slide carries one picture of its point, so the middle of the slide is never empty.
   return <span className="report-slide" data-slide={page}>
     <span className="report-mast"><b>팀 프로젝트 중간보고</b><span>{String(page + 1).padStart(2, '0')} / 04</span></span>
     <strong className="report-title">{slideTitles[page]}</strong>
-    {page === 0 ? <span className="report-goal">메인·목록·상세 화면의 첫 시안을 팀에 공유해요.</span> :
-      <span className="report-rows">{rows.map(([label, value]) => <span key={label} data-complete={value === '완료' || undefined}>
+    {page === 0 ? <>
+      <span className="report-goal">메인·목록·상세 화면의 첫 시안을 팀에 공유해요.</span>
+      <span className="report-screens" aria-hidden="true">{screens.map(name => <span key={name}><span className="report-wireframe"><i /><i /><i /></span>{name}</span>)}</span>
+    </> : <>
+      {page === 1 && <span className="report-meter"><b>{done} / {statusRows.length} 완료</b><span aria-hidden="true"><i style={{ width: `${done / statusRows.length * 100}%` }} /></span></span>}
+      <span className="report-rows" data-kind={page === 1 ? 'status' : page === 2 ? 'todo' : 'schedule'}>{rows.map(([label, value, extra]) => <span key={label} data-complete={value === '완료' || undefined}>
         {page === 1 && <span className="report-wireframe" aria-hidden="true"><i /><i /><i /></span>}
-        <b>{label}</b><span>{value}</span>
-      </span>)}</span>}
+        <b>{label}</b><span>{value}</span>{extra && <small>{extra}</small>}
+      </span>)}</span>
+    </>}
   </span>;
 }
 
 export function SkillResultExample({ role, page, compact }: { role: string; page: number; compact: boolean }) {
   return <span className="result-thumbnail skill-result-example" data-sample-kind={role}>
     {role === 'marketing-copy' && <CafeExample page={page} compact={compact} />}
-    {role === 'ui-webpage' && <PortfolioExample mobile={page === 1} />}
+    {role === 'ui-webpage' && <WebExample mobile={page === 1} />}
     {role === 'presentation' && <ReportSlide page={page} />}
   </span>;
 }

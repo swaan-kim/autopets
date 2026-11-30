@@ -21,3 +21,14 @@
 .role-result-preview .sample-travel-plan [data-sample-view=full] { grid-template-rows: minmax(var(--sample-travel-height), 1fr) auto; }
 .role-result-preview .sample-route { padding-bottom: 13px; }
 .role-result-preview :is(.sample-note, .sample-photo-credit, .sample-stop-place small) { display: none; }
+
+/* Every card shows its example in the same 16:10 frame, so cards in a row are the same height
+   whatever the example is (a photo, a note, a slide or a page render). */
+.role-result-preview .result-thumbnail { display: grid; aspect-ratio: 16 / 10; --sample-card-height: 0px; }
+.role-result-preview .result-thumbnail > * { min-width: 0; min-height: 0; height: 100%; }
+.role-result-preview .report-slide { aspect-ratio: auto; }
+.role-result-preview .cafe-print { height: 100%; min-height: 0; }
+.role-result-preview .cafe-print img { max-height: none; }
+.role-result-preview .web-example { overflow: hidden; }
+.role-result-preview .web-frame { display: flex; flex-direction: column; height: 100%; }
+.role-result-preview .web-frame img { flex: 1; min-height: 0; aspect-ratio: auto; }
