@@ -55,6 +55,31 @@ function ResultArtwork({ entry, page, compact = false }: { entry: PetCatalogEntr
   </Surface>;
 }
 
+// A static, local design sample for discovery. The detail gallery remains the
+// authored, interactive example for its own request; no AI run is implied.
+const generatedCatalogExamples: Partial<Record<string, { alt: string; format: string }>> = {
+  'travel-plan': { alt: '부산 1박 2일 여행 일정. 첫날 해운대와 광안리, 둘째 날 태종대와 국제시장.', format: '1박 2일 · 여행 동선' },
+  'study-helper': { alt: '기회비용 개념과 선택 사례를 보여 주는 학습 노트.', format: '개념 노트 · 학습 예시' },
+  'review-helper': { alt: '이번 주 복습 현황 75퍼센트, 복습 완료와 오답 및 아직 복습하지 않은 문제 목록.', format: '복습 기록 · 오답 목록' },
+  'ui-webpage': { alt: '가상의 일정 관리 서비스 Planit의 데스크톱 및 모바일 반응형 웹페이지.', format: '서비스 소개 · 반응형 웹페이지' },
+  'marketing-copy': { alt: '바닐라 라테 신메뉴 홍보 포스터와 SNS 소개 문구.', format: '신메뉴 홍보 · 포스터와 소개글' },
+  presentation: { alt: '코딩 동아리 신입 모집 발표자료 표지와 동아리 소개, 활동 내용, 모집 안내 슬라이드.', format: '동아리 신입 모집 · 슬라이드 4장' },
+};
+
+function CatalogResultPreview({ entry }: { entry: PetCatalogEntry }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const sample = generatedCatalogExamples[entry.id];
+  const generated = sample && !imageFailed;
+  const format = generated ? sample.format : resultSections[entry.id]?.format ?? entry.output;
+  return <span className="role-result-preview visual-result-preview designed-result" data-evidence="design-example">
+    {generated ? <span className="result-thumbnail generated-result-thumbnail" data-sample-kind={entry.id}>
+      <img src={`/assets/design-example-v2/${entry.id}.webp`} alt={sample.alt}
+        width={960} height={600} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />
+    </span> : <ResultArtwork entry={entry} page={firstExamplePage(entry.id)} compact />}
+    <span className="result-card-label"><span>{format}</span><small>예시</small></span>
+  </span>;
+}
+
 export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEntry; compact?: boolean }) {
   const [page, setPage] = useState(() => firstExamplePage(entry.id));
   const [open, setOpen] = useState(false);
@@ -72,10 +97,7 @@ export function ResultPreview({ entry, compact = false }: { entry: PetCatalogEnt
 
   const sections = resultSections[entry.id];
   const format = sections?.format ?? entry.output;
-  if (compact) return <span className="role-result-preview visual-result-preview designed-result" data-evidence="design-example">
-    <ResultArtwork entry={entry} page={firstExamplePage(entry.id)} compact />
-    <span className="result-card-label"><span>{format}</span><small>예시</small></span>
-  </span>;
+  if (compact) return <CatalogResultPreview key={entry.id} entry={entry} />;
 
   const pages = skillExamplePages[entry.id] ?? sections?.views ?? [];
   const viewPicker = pages.length > 1 && <div className="result-gallery-views example-page-picker" role="group" aria-label="미리보기 화면"

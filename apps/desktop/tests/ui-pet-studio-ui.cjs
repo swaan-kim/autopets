@@ -15,7 +15,8 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
   for (const entry of catalog.filter(item => item.id !== 'daily-plan')) {
     const page = await newPage({ width: 992, height: 688 }); await mockBridge(page, base); await page.goto(origin); await openCatalog(page);
     await page.getByRole('button', { name: entry.category === 'daily' ? '일상' : '업무', exact: true }).click();
-    // The same authored example is shown on the card, in the detail screen and enlarged (#82).
+    // The catalog uses local generated design previews; detail and enlarged
+    // views still share the same interactive authored example.
     const card = page.getByRole('button', { name: `${entry.name} 펫 선택`, exact: true });
     const artwork = node => {
       const web = node.querySelector('.web-example');
@@ -23,18 +24,27 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
       return node.querySelector('.cafe-print, .report-slide, .result-sample-art, .sample-travel-cover')?.textContent
         ?? node.querySelector('[data-sample-kind]')?.textContent;
     };
-    const cardArtwork = await card.evaluate(artwork);
-    assert.ok(cardArtwork, 'the card shows a result example');
     assert.equal(await card.locator('button, details').count(), 0, 'a card preview has no nested controls');
-    if (entry.id === 'travel-plan' || entry.id === 'marketing-copy') {
-      const expected = entry.id === 'travel-plan' ? ['gwangalli.webp'] : ['strawberry-latte.webp'];
-      const assets = await card.locator('.result-thumbnail img').evaluateAll(images => Promise.all(images.map(async image => {
-        image.loading = 'eager';
-        await image.decode();
-        return new URL(image.src).pathname.split('/').pop();
-      })));
-      assert.deepEqual(assets, expected, 'the location and drink photos load from bundled examples');
-    }
+    const thumbnail = card.locator('.generated-result-thumbnail img');
+    assert.equal(await thumbnail.count(), 1, 'each listed pet has one generated result preview');
+    const asset = await thumbnail.evaluate(async image => {
+      image.loading = 'eager';
+      await image.decode();
+      const frame = image.parentElement.getBoundingClientRect();
+      return {
+        file: new URL(image.src).pathname,
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+        alt: image.alt,
+        ratio: frame.width / frame.height,
+        fits: frame.right <= image.closest('.role-result-preview').getBoundingClientRect().right + 1,
+      };
+    });
+    assert.equal(asset.file, `/assets/design-example-v2/${entry.id}.webp`);
+    assert.equal(asset.width, 960);
+    assert.equal(asset.height, 600);
+    assert.ok(asset.alt.trim(), 'a generated preview has descriptive alternative text');
+    assert.ok(Math.abs(asset.ratio - 1.6) < .04 && asset.fits, 'generated preview fits the common 16:10 frame');
     await card.click();
     // The card opens one detail screen: preview on the left, the request and one start button on the right.
     const flow = page.locator('.workspace-role-detail.pet-start');
@@ -45,12 +55,13 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     assert.equal(await preview.count(), 1, 'the result preview is shown once, beside the request');
     assert.equal(await preview.getAttribute('data-evidence'), 'design-example');
     assert.equal(await preview.locator('figcaption small').innerText(), '디자인 예시');
-    assert.equal(await preview.evaluate(artwork), cardArtwork, 'the card and the detail screen show the same example');
+    const detailArtwork = await preview.evaluate(artwork);
+    assert.ok(detailArtwork, 'the detail screen preserves its request-specific authored example');
     const enlarge = flow.getByRole('button', { name: '크게 보기 ↗', exact: true });
     await enlarge.click();
     const enlarged = page.getByRole('dialog');
     await enlarged.waitFor();
-    assert.equal(await enlarged.evaluate(artwork), cardArtwork, 'enlarging keeps the same example');
+    assert.equal(await enlarged.evaluate(artwork), detailArtwork, 'enlarging keeps the request-specific example');
     await page.keyboard.press('Escape');
     await enlarged.waitFor({ state: 'detached' });
     assert.equal(await enlarge.evaluate(node => node === document.activeElement), true, 'Escape returns focus to the button that opened it');
@@ -76,7 +87,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     assert.equal(await full.getAttribute('aria-pressed'), 'false');
     assert.equal(await section.getAttribute('aria-pressed'), 'true');
     const sectionArtwork = await preview.evaluate(artwork);
-    assert.notEqual(sectionArtwork, cardArtwork, 'the second view shows a different part of the example');
+    assert.notEqual(sectionArtwork, detailArtwork, 'the second view shows a different part of the example');
     if (entry.id === 'ui-webpage') {
       assert.equal(await preview.locator('.web-example').getAttribute('data-device'), 'mobile');
       assert.equal(await preview.locator('.web-site .site-logo').innerText(), 'Planit', 'the example is a whole site: a logo, a headline and features');
@@ -97,7 +108,7 @@ exports.runUiPetStudioChecks = async ({ newPage, mockBridge, fixture, origin, sc
     await enlarge.focus(); await page.keyboard.press('Enter'); await enlarged.waitFor();
     assert.equal(await enlarged.evaluate(artwork), sectionArtwork, 'enlarging keeps the selected example section');
     await enlarged.getByRole('group', { name: '미리보기 화면', exact: true }).getByRole('button').nth(initialPage).click();
-    assert.equal(await enlarged.evaluate(artwork), cardArtwork, 'the enlarged view can switch parts without closing');
+    assert.equal(await enlarged.evaluate(artwork), detailArtwork, 'the enlarged view can switch parts without closing');
     await page.keyboard.press('Escape'); await enlarged.waitFor({ state: 'detached' });
     assert.equal(await full.getAttribute('aria-pressed'), 'true', 'the page keeps the part chosen in the enlarged view');
     await flow.locator('summary').getByText('스킬 출처', { exact: true }).click();
