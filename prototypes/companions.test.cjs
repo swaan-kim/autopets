@@ -107,6 +107,21 @@ async function main() {
       el.value.slice(el.selectionStart, el.selectionEnd),
     );
     assert.equal(selection, '[전시장 이름]');
+    await id('draft-file').setInputFiles({
+      name: '초안.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('워크숍은 [장소]에서 열려요.'),
+    });
+    await page.getByText('초안.md의 사본을 열었어요.').waitFor();
+    await text('cat-result', '흔적 1곳');
+    assert.equal(await id('draft').inputValue(), '워크숍은 [장소]에서 열려요.');
+    await id('draft-file').setInputFiles({
+      name: '긴 초안.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('가'.repeat(6001)),
+    });
+    await page.getByText('6,000자 이내의 초안을 열 수 있어요.').waitFor();
+    assert.equal(await id('draft').inputValue(), '워크숍은 [장소]에서 열려요.');
     await id('draft').fill('전시장소는 강당입니다.\nTODO: 지도 넣기');
     await text('cat-result', '흔적 1곳');
     await id('editor').uncheck();

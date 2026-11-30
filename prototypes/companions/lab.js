@@ -454,7 +454,48 @@
     }
     say('cat', '앞발로 고칠 자리를 톡 짚었어요.', '발견했어요', 'active');
   }
-  $('draft').addEventListener('input', inspectDraft);
+  let draftRevision = 0;
+  function refreshDraft() {
+    inspectDraft();
+    const value = $('draft').value;
+    $('draft-copy').replaceChildren();
+    if (value.trim()) $('draft-copy').append(copyButton('검토한 초안 복사', value));
+  }
+  $('draft').addEventListener('input', () => {
+    draftRevision++;
+    refreshDraft();
+  });
+  $('pick-file').addEventListener('click', () => $('draft-file').click());
+  $('draft-file').addEventListener('change', async () => {
+    const file = $('draft-file').files[0];
+    if (!file) return;
+    $('draft-file').value = '';
+    const revision = ++draftRevision;
+    const status = $('file-status');
+    if (!/\.(txt|md|markdown)$/i.test(file.name)) {
+      status.textContent = '텍스트(.txt)나 Markdown(.md) 파일을 골라 주세요.';
+      return;
+    }
+    const limit = $('draft').maxLength;
+    if (file.size > limit * 4) {
+      status.textContent = '6,000자 이내의 초안을 열 수 있어요.';
+      return;
+    }
+    try {
+      const content = await file.text();
+      if (revision !== draftRevision) return;
+      if (content.length > limit) {
+        status.textContent = '6,000자 이내의 초안을 열 수 있어요.';
+        return;
+      }
+      $('draft').value = content;
+      status.textContent = file.name + '의 사본을 열었어요.';
+      refreshDraft();
+    } catch {
+      if (revision === draftRevision)
+        status.textContent = '파일을 읽지 못했어요. 다시 골라 주세요.';
+    }
+  });
   for (const key of ['slots', 'editor'])
     $(key).addEventListener('change', () => {
       data[key] = $(key).checked;

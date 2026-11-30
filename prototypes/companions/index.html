@@ -61,10 +61,13 @@
       <h2 id="cat-name">어떤 흔적에 찾아올까요?</h2>
       <p class="hint">찾을 흔적을 골라 두세요. 초안을 고칠 때마다 나비가 살펴요.</p>
       <fieldset><legend>나비를 부르는 흔적</legend><label class="check"><input id="slots" type="checkbox" checked> 남은 빈칸</label><label class="check"><input id="editor" type="checkbox" checked> 작성용 메모</label></fieldset>
-      <label for="draft">AI가 쓴 초안</label><textarea id="draft" rows="4" maxlength="6000">12월 8일, 작은 사진전을 엽니다.
+      <div class="draft-head"><label for="draft">AI가 쓴 초안</label><button type="button" class="text-btn" id="pick-file">내 파일 열기 (.txt, .md)</button></div>
+      <input type="file" id="draft-file" accept=".txt,.md,.markdown" hidden><p id="file-status" role="status"></p>
+      <textarea id="draft" rows="4" maxlength="6000">12월 8일, 작은 사진전을 엽니다.
 장소는 [전시장 이름]입니다.
 TODO: 초대장에 지도를 넣기</textarea>
       <div id="cat-result" aria-live="polite" aria-atomic="true"></div>
+      <div id="draft-copy"></div>
     </section>
   </div>
   <details class="ref"><summary>이 행동은 어디서 왔나요?</summary><p id="reference"></p></details>
