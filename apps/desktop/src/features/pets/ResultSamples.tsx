@@ -66,8 +66,8 @@ const reviewSteps = [
   { when: '그다음', note: '간격이 점점 늘어요', state: 'far' },
 ];
 const batches = [
-  { name: '기회비용', count: 10, right: 8, when: '오늘 2', today: true },
-  { name: '수요와 공급', count: 8, right: 6, when: '내일', today: false },
+  { name: '기회비용', count: 10, right: 8, when: '내일 2', today: true },
+  { name: '수요와 공급', count: 8, right: 6, when: '3일 뒤', today: false },
   { name: '한계효용', count: 6, right: 6, when: '5일 뒤', today: false },
 ];
 const choices = ['책을 사는 데 쓴 돈', '영화에서 얻었을 즐거움', '책을 읽은 시간', '책과 영화 둘 다'];
@@ -111,6 +111,10 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
             </span>)}
             <span className="sample-buffer" role="listitem"><strong>여유 시간</strong><small>{bufferMinutes}분</small></span>
           </span>
+        </span>
+        <span className="sample-day-footer">
+          <span className="sample-day-caption"><b>시간 배분</b><small>할 일 145분 · 여유 35분</small></span>
+          <span className="sample-budget" aria-label="보고서 90분, 장보기 35분, 산책 20분, 여유 35분">{timeBudget.map(item => <span key={item.task} style={{ flexGrow: item.minutes }} />)}</span>
         </span>
       </Sample>;
     }
@@ -162,10 +166,10 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
           <span><b>왜 중요해요?</b><span>돈만이 아니라 시간과 즐거움도 비용으로 볼 수 있어요.</span></span>
           <span><b>헷갈리는 점</b><span>포기한 것 전부가 아니라, 그중 가장 좋은 하나만 세요.</span></span>
         </span>
-        <span className="sample-summary"><b>한 줄 요약</b>책을 골랐다면, 놓친 영화의 즐거움이 기회비용이에요.</span>
+        <span className="sample-summary"><b>한 줄 요약</b>기회비용 = 포기한 최선의 대안의 가치</span>
       </Sample>;
     case 'review-helper':
-      if (detail) return <Sample {...mode} title="문제 묶음 3개" meta="오늘 복습 2문제">
+      if (detail) return <Sample {...mode} title="문제 묶음 3개" meta="다음 복습 · 내일 2문제">
         <span className="sample-batches" role="list">
           {batches.map(batch => <span role="listitem" key={batch.name}>
             <span className="sample-batch-name"><strong>{batch.name}</strong><small>{batch.count}문제 · 지난번 {batch.right}/{batch.count}</small></span>
@@ -176,17 +180,17 @@ export function ResultSample({ kind, detail = false }: { kind: string; detail?: 
         <span className="sample-note">복습할 때가 된 묶음부터, 문제를 풀었던 Codex 채팅에서 다시 풀어요.</span>
       </Sample>;
       return <Sample {...mode} title="틀린 2문제는 내일 다시" meta="경제 개념 · 기회비용">
-        <span className="sample-review-track" role="list" aria-label="복습 일정">
-          {reviewSteps.map(step => <span role="listitem" key={step.when} data-step={step.state}><i aria-hidden="true" /><strong>{step.when}</strong><small>{step.note}</small></span>)}
-        </span>
         <span className="sample-review-score">
-          <span><strong>8</strong>맞힌 문제</span>
+          <span><strong>8<span className="sample-score-total">/10</span></strong>맞힌 문제</span>
           <span data-again=""><strong>2</strong>다시 볼 문제</span>
         </span>
         <span className="sample-review-again">
           <small>내일 다시 물어볼 문제</small>
-          <span><b>4</b>기회비용에는 시간도 들어가나요?</span>
-          <span><b>7</b>매몰비용과는 무엇이 다른가요?</span>
+          <span><b>4</b><span>기회비용에는 시간도 들어가나요?</span></span>
+          <span><b>7</b><span>매몰비용과는 무엇이 다른가요?</span></span>
+        </span>
+        <span className="sample-review-track" role="list" aria-label="복습 일정">
+          {reviewSteps.map(step => <span role="listitem" key={step.when} data-step={step.state}><i aria-hidden="true" /><strong>{step.when}</strong><small>{step.note}</small></span>)}
         </span>
       </Sample>;
     default:
