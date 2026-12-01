@@ -39,9 +39,9 @@
   const seeds = [
     {
       id: 'poster',
-      text: '전시 포스터는 흰 바탕에 진초록 활자를 써요. 초대 문구는 두 문장 이내로 적어요.',
+      text: '작은 사진전은 12월 8일 오후 3시에 열려요. 장소는 모퉁이 갤러리예요.',
     },
-    { id: 'map', text: '전시 오시는 길에는 버스 정류장부터 입구까지의 도보 경로를 넣어요.' },
+    { id: 'map', text: '전시 오시는 길은 시청 정류장에서 도보 5분이에요.' },
     {
       id: 'workshop',
       text: '워크숍 참가 신청은 금요일 오후 6시에 마감해요. 준비물은 노트 한 권이에요.',
@@ -114,23 +114,6 @@
     if (body) el.append(node('p', body));
     container.replaceChildren(el);
     return el;
-  }
-  function copyButton(label, value) {
-    const btn = button(label, async () => {
-      try {
-        await navigator.clipboard.writeText(value);
-        btn.textContent = '복사했어요';
-      } catch {
-        const area = node('textarea');
-        area.readOnly = true;
-        area.setAttribute('aria-label', '복사할 글');
-        area.value = value;
-        btn.replaceWith(area);
-        area.focus();
-        area.select();
-      }
-    });
-    return btn;
   }
   function visit() {
     const key = location.hash.slice(1);
@@ -268,11 +251,11 @@
     const row = node('div', undefined, 'buttons');
     el.append(row);
     row.append(
-      button('요청에 붙이기', () => {
-        const prompt = $('request').value.trim() + '\n\n참고할 기억\n' + note.text;
-        const ready = result($('fetch-result'), 'AI에 건넬 요청', prompt);
-        ready.append(copyButton('요청 복사', prompt), button('다른 기억 보기', showHit));
-        say('dog', '메모를 챙겼어요. 이 요청을 쓰던 AI에 가져갈 수 있어요.', '전달 준비', 'active');
+      button('작업 문서에 넣기', () => {
+        const message = window.workDocument.append(note.text);
+        say('dog', message, '찾았어요', 'active');
+        el.querySelector('.insert-status')?.remove();
+        el.append(node('p', message, 'insert-status'));
       }),
     );
     if (hits.length > 1)
@@ -284,24 +267,46 @@
       );
     say('dog', '“' + match[0] + '” 냄새가 나는 메모예요.', '찾았어요', 'active');
   }
+  function search() {
+    const query = $('request').value.trim() || $('draft').value;
+    hits = findNotes(query);
+    hitIndex = 0;
+    showHit();
+  }
   $('request').addEventListener('input', clearHits);
   $('sniff').addEventListener('submit', (e) => {
     e.preventDefault();
-    hits = findNotes($('request').value);
-    hitIndex = 0;
-    showHit();
+    search();
   });
-  $('save-memory').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = $('memory').value.trim();
-    if (!text) return;
+  $('draft').addEventListener('documentopened', () => {
+    $('request').value = '';
+    search();
+  });
+  function remember(text) {
     if (!data.notes.some((n) => n.text === text))
       data.notes.unshift({ id: crypto.randomUUID(), text });
     save();
     renderShelf();
     clearHits();
-    $('memory').value = '';
     say('dog', '새 메모의 냄새를 기억했어요.', '보관 완료', 'active');
+  }
+  $('save-memory').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = $('memory').value.trim();
+    if (!text) return;
+    remember(text);
+    $('memory').value = '';
+  });
+  $('remember-selection').addEventListener('click', () => {
+    const doc = $('draft');
+    const selected = doc.value.slice(doc.selectionStart, doc.selectionEnd).trim();
+    if (!selected || selected.length > 500) {
+      $('file-status').textContent = '문서에서 기억할 글을 500자 이내로 선택해 주세요.';
+      doc.focus();
+      return;
+    }
+    remember(selected);
+    $('file-status').textContent = '선택한 글을 모카의 보관함에 넣었어요.';
   });
 
   function compose(rules, action, time) {
@@ -324,17 +329,6 @@
       .filter(([k]) => Object.hasOwn(data.rules, k))
       .map(([k, labels]) => labels[data.rules[k]])
       .join(' · ');
-  }
-  function stylePrompt() {
-    const instructions = {
-      layout: ['공지 본문을 한 문장으로 적어 주세요.', '공지 본문을 두 줄로 나눠 주세요.'],
-      tone: ['담백한 안내 말투를 써 주세요.', '다정하게 권하는 말투를 써 주세요.'],
-      order: ['할 일을 먼저, 마감을 뒤에 적어 주세요.', '마감을 먼저, 할 일을 뒤에 적어 주세요.'],
-    };
-    return Object.keys(axes)
-      .filter((k) => Object.hasOwn(data.rules, k))
-      .map((k) => instructions[k][data.rules[k]])
-      .join(' ');
   }
   function training() {
     const key = $('axis').value,
@@ -364,14 +358,9 @@
     $('learned').replaceChildren(
       node('span', prefs ? '배운 말투 · ' + prefs : '씨앗을 받으면 여기에 배운 말투가 남아요.'),
     );
-    if (prefs)
-      $('learned').append(
-        document.createElement('br'),
-        copyButton('AI용 말투 지침 복사', stylePrompt()),
-      );
     $('forget').hidden = !prefs;
   }
-  function preview() {
+  function preview(insert = false) {
     const action = $('action-text').value.trim(),
       time = $('time-text').value.trim();
     if (!action || !time) {
@@ -379,16 +368,13 @@
       return;
     }
     const out = compose(data.rules, action, time);
-    result(
-      $('bird-out'),
-      learnedText() ? '배운 말투로 쓴 공지' : '기본 말투로 쓴 공지',
-      out,
-    ).append(copyButton('공지 복사', out));
+    result($('bird-out'), learnedText() ? '배운 말투로 쓴 공지' : '기본 말투로 쓴 공지', out);
+    if (insert) $('bird-out').firstChild.append(node('p', window.workDocument.append(out)));
   }
   $('axis').addEventListener('change', training);
   $('rehearse').addEventListener('submit', (e) => {
     e.preventDefault();
-    preview();
+    preview(true);
   });
   for (const id of ['action-text', 'time-text'])
     $(id).addEventListener('input', () => $('bird-out').replaceChildren());
@@ -454,48 +440,7 @@
     }
     say('cat', '앞발로 고칠 자리를 톡 짚었어요.', '발견했어요', 'active');
   }
-  let draftRevision = 0;
-  function refreshDraft() {
-    inspectDraft();
-    const value = $('draft').value;
-    $('draft-copy').replaceChildren();
-    if (value.trim()) $('draft-copy').append(copyButton('검토한 초안 복사', value));
-  }
-  $('draft').addEventListener('input', () => {
-    draftRevision++;
-    refreshDraft();
-  });
-  $('pick-file').addEventListener('click', () => $('draft-file').click());
-  $('draft-file').addEventListener('change', async () => {
-    const file = $('draft-file').files[0];
-    if (!file) return;
-    $('draft-file').value = '';
-    const revision = ++draftRevision;
-    const status = $('file-status');
-    if (!/\.(txt|md|markdown)$/i.test(file.name)) {
-      status.textContent = '텍스트(.txt)나 Markdown(.md) 파일을 골라 주세요.';
-      return;
-    }
-    const limit = $('draft').maxLength;
-    if (file.size > limit * 4) {
-      status.textContent = '6,000자 이내의 초안을 열 수 있어요.';
-      return;
-    }
-    try {
-      const content = await file.text();
-      if (revision !== draftRevision) return;
-      if (content.length > limit) {
-        status.textContent = '6,000자 이내의 초안을 열 수 있어요.';
-        return;
-      }
-      $('draft').value = content;
-      status.textContent = file.name + '의 사본을 열었어요.';
-      refreshDraft();
-    } catch {
-      if (revision === draftRevision)
-        status.textContent = '파일을 읽지 못했어요. 다시 골라 주세요.';
-    }
-  });
+  $('draft').addEventListener('input', inspectDraft);
   for (const key of ['slots', 'editor'])
     $(key).addEventListener('change', () => {
       data[key] = $(key).checked;
@@ -517,5 +462,6 @@
     if ($('practice').open) preview();
   });
   sync();
+  search();
   visit();
 })();

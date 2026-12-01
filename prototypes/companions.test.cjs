@@ -1,6 +1,7 @@
 // Run with the repository's Playwright dependency. No HTTP server or AI account is needed.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
@@ -15,10 +16,13 @@ async function main() {
       viewport: { width: 1280, height: 900 },
       reducedMotion: served ? 'no-preference' : 'reduce',
     });
-    if (served)
-      await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
-        origin: new URL(served).origin,
+    await context.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        get() {
+          throw new Error('Clipboard is disabled');
+        },
       });
+    });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -40,21 +44,18 @@ async function main() {
           fullPage: true,
         });
     };
+    await text('fetch-result', '물어온 기억');
+    await id('request').fill('작은 사진전 전시 장소');
     await submit('sniff');
-    await text('fetch-result', '진초록');
+    await text('fetch-result', '모퉁이');
     await shot('moka');
     await id('fetch-result').getByRole('button', { name: '다음 기억' }).click();
     await text('fetch-result', '도보');
-    await id('fetch-result').getByRole('button', { name: '요청에 붙이기' }).click();
-    await text('fetch-result', '참고할 기억');
-    await text('fetch-result', '초대 문구 써줘');
-    if (served) {
-      await id('fetch-result').getByRole('button', { name: '요청 복사' }).click();
-      assert.match(
-        await page.evaluate(() => navigator.clipboard.readText()),
-        /참고할 기억\r?\n.*도보/,
-      );
-    }
+    await id('fetch-result').getByRole('button', { name: '작업 문서에 넣기' }).click();
+    await text('fetch-result', '작업 문서에 넣었어요');
+    assert.match(await id('draft').inputValue(), /도보 5분/);
+    await id('fetch-result').getByRole('button', { name: '작업 문서에 넣기' }).click();
+    await text('fetch-result', '이미 문서에 있어요');
     await id('request').fill('자몽에이드 가격표');
     await submit('sniff');
     await text('fetch-result', '아직 흔적이 없어요');
@@ -85,16 +86,13 @@ async function main() {
     await id('time-text').fill('목요일 오후 2시');
     await submit('rehearse');
     await text('bird-out', '마감 · 목요일 오후 2시\n영화제 자원활동 신청을 부탁드려요');
+    assert.match(
+      await id('draft').inputValue(),
+      /마감 · 목요일 오후 2시\n영화제 자원활동 신청을 부탁드려요/,
+    );
     await shot('pico');
     await page.reload();
     await text('learned', '두 줄 · 다정하게 · 마감 먼저');
-    if (served) {
-      await id('learned').getByRole('button', { name: 'AI용 말투 지침 복사' }).click();
-      assert.match(
-        await page.evaluate(() => navigator.clipboard.readText()),
-        /두 줄.*다정.*마감을 먼저/,
-      );
-    }
     await id('forget').click();
     await text('learned', '씨앗을 받으면');
     await tab('cat');
@@ -112,20 +110,40 @@ async function main() {
       mimeType: 'text/markdown',
       buffer: Buffer.from('워크숍은 [장소]에서 열려요.'),
     });
-    await page.getByText('초안.md의 사본을 열었어요.').waitFor();
+    await page.getByText('선택한 파일의 사본을 열었어요.').waitFor();
     await text('cat-result', '흔적 1곳');
     assert.equal(await id('draft').inputValue(), '워크숍은 [장소]에서 열려요.');
+    await id('draft').evaluate((el) => el.setSelectionRange(0, 3));
+    await id('remember-selection').click();
+    await text('file-status', '모카의 보관함에 넣었어요');
+    await tab('dog');
+    await page.locator('summary').filter({ hasText: '기억 보관함' }).click();
+    assert.ok(await id('memory-list').getByText('워크숍', { exact: true }).isVisible());
+    await submit('sniff');
+    await id('fetch-result').getByRole('button', { name: '작업 문서에 넣기' }).click();
+    await tab('bird');
+    await id('choices').getByRole('button', { name: /두 줄/ }).click();
+    await submit('rehearse');
+    await tab('cat');
+    assert.match(await id('draft').inputValue(), /워크숍은 \[장소\]에서 열려요\.[\s\S]*마감 ·/);
+    await text('cat-result', '흔적 1곳');
+    const beforeRejectedFile = await id('draft').inputValue();
     await id('draft-file').setInputFiles({
       name: '긴 초안.txt',
       mimeType: 'text/plain',
       buffer: Buffer.from('가'.repeat(6001)),
     });
-    await page.getByText('6,000자 이내의 초안을 열 수 있어요.').waitFor();
-    assert.equal(await id('draft').inputValue(), '워크숍은 [장소]에서 열려요.');
+    await page.getByText('6,000자 이내의 문서를 열 수 있어요.').waitFor();
+    assert.equal(await id('draft').inputValue(), beforeRejectedFile);
     await id('draft').fill('전시장소는 강당입니다.\nTODO: 지도 넣기');
     await text('cat-result', '흔적 1곳');
     await id('editor').uncheck();
     await text('cat-result', '고른 흔적이 없어요');
+    const downloadWait = page.waitForEvent('download');
+    await id('save-file').click();
+    const download = await downloadWait;
+    assert.equal(download.suggestedFilename(), '초안-편집본.md');
+    assert.equal(await fs.readFile(await download.path(), 'utf8'), await id('draft').inputValue());
     await id('slots').uncheck();
     await text('cat-result', '당번을 쉬고 있어요');
     await id('slots').check();
@@ -136,6 +154,42 @@ async function main() {
     await text('cat-result', '고른 흔적이 없어요');
     await id('pat').click();
     await text('speech', '손에 볼을');
+    if (served) {
+      // Use Chromium's own file handle and writer in an isolated test directory.
+      await page.evaluate(async () => {
+        const dir = await navigator.storage.getDirectory();
+        const file = await dir.getFileHandle('생활.md', { create: true });
+        const stream = await file.createWritable();
+        await stream.write('\uFEFF워크숍\r\n장소 안내');
+        await stream.close();
+        window.showOpenFilePicker = async () => [file];
+        window.testDocument = file;
+      });
+      page.once('dialog', (dialog) => dialog.accept());
+      await id('pick-file').click();
+      await id('doc-name').filter({ hasText: '생활.md' }).waitFor();
+      await id('draft').fill('워크숍\n준비물은 노트예요.');
+      await id('save-file').click();
+      await page.getByText('생활.md에 저장했어요.').waitFor();
+      assert.deepEqual(
+        await page.evaluate(async () => [
+          ...new Uint8Array(await (await window.testDocument.getFile()).arrayBuffer()),
+        ]),
+        [...Buffer.from('\uFEFF워크숍\r\n준비물은 노트예요.')],
+      );
+      await page.evaluate(async () => {
+        const stream = await window.testDocument.createWritable();
+        await stream.write('다른 편집기에서 바꾼 글');
+        await stream.close();
+      });
+      await id('draft').fill('내가 고친 글');
+      await id('save-file').click();
+      await page.getByText(/다른 곳에서 파일이 바뀌었어요/).waitFor();
+      assert.equal(
+        await page.evaluate(async () => (await window.testDocument.getFile()).text()),
+        '다른 편집기에서 바꾼 글',
+      );
+    }
     await page.goBack();
     assert.equal(await page.locator('nav a[aria-current]').getAttribute('href'), '#bird');
     await page.setViewportSize({ width: 360, height: 800 });
@@ -153,7 +207,7 @@ async function main() {
     assert.deepEqual(errors, []);
     console.log(
       'PASS: three service loops, state, correction, empty states, references, mobile navigation and layout',
-      url.startsWith('file:') ? '(offline file)' : '(served, clipboard)',
+      url.startsWith('file:') ? '(offline file)' : '(served, shared file and conflict check)',
     );
   } finally {
     await browser.close();

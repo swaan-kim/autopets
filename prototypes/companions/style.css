@@ -71,6 +71,11 @@ footer { display:flex; flex-wrap:wrap; gap:5px 18px; justify-content:space-betwe
 .result .buttons { display:flex; flex-wrap:wrap; gap:7px; }
 fieldset { border:0; padding:0; margin:0 0 13px; }
 .draft-head { display:flex; align-items:baseline; justify-content:space-between; gap:5px; flex-wrap:wrap; }
+.workdoc { margin-top:18px; }
+.workspace-head { display:flex; align-items:center; gap:16px; justify-content:space-between; }
+.workspace-head button { margin:0; }
+.workdoc .buttons { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.workdoc #file-status { margin:7px 0 0; }
 .draft-head button { margin:0; padding:0; }
 #file-status:not(:empty) { font-size:13px; color:var(--muted); margin:0 0 6px; }
 legend { margin:0 0 3px; }
