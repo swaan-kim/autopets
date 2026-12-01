@@ -3,6 +3,13 @@ import { CompanionPet } from './CompanionPet';
 import { DressedPets } from './usePetWorn';
 import './pet-home.css';
 
+// What the pet does, in the order a person meets it. Each line is something the app does today.
+const steps = [
+  ['고르고 맡겨요', '펫을 고르면 AI 채팅에 요청을 채워 줘요.'],
+  ['끝나면 먼저 확인해요', '결과에 빈칸이 남았는지 세어 알려 줘요.'],
+  ['잊을 때쯤 다시 불러요', '복습할 때가 되면 펫이 먼저 알려 줘요.'],
+];
+
 export function PetHome({ active, connectedCount, onBrowse, worn, children }: {
   active: boolean; connectedCount: number; onBrowse: () => void; worn?: Record<string, string>; children?: ReactNode;
 }) {
