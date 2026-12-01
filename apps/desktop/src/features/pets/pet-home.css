@@ -81,3 +81,12 @@
   .workspace-discovery-heading h1 { font-size: 26px; }
   .home-candidate { font-size: 13px; }
 }
+
+/* What the pet does, in three steps, so the first screen is not just a button. */
+.pet-home-start { max-width: 760px; }
+.pet-home-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; margin: 26px 0 0; padding: 0; list-style: none; }
+.pet-home-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 3px; align-items: center; padding: 14px 16px; border: 1px solid #e8ebed; border-radius: 16px; background: #fff; }
+.pet-home-steps b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #edf0f2; color: #3f4a52; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pet-home-steps strong { color: #2f373c; font-size: 15px; letter-spacing: -.3px; word-break: keep-all; }
+.pet-home-steps span { grid-column: 1 / -1; color: #626c73; font-size: 13.5px; line-height: 1.55; word-break: keep-all; }
+@media (max-width: 720px) { .pet-home-steps { grid-template-columns: 1fr; } }

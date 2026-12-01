@@ -71,7 +71,9 @@ export function PetWorkspace({ view, navigationRevision = 0, active, category, o
       {links.length > 0 ? <section className="workspace-activity workspace-activity-grid" aria-label="연결된 작업">{groups.flatMap(([group, label]) => {
         const items = links.filter(link => groupFor(link, disconnected) === group);
         return items.length ? [<h2 id={`activity-${group}`} key={group}>{label}<span>{items.length}</span></h2>, ...items.map(link => liveCard(link))] : [];
-      })}</section> : jobs.length > 0 ? null : <div className="workspace-empty"><p>아직 맡긴 일이 없어요.</p><button className="text-button" onClick={onBrowse}>펫 고르기 →</button></div>}{legacy}
+      })}</section> : jobs.length > 0 ? null : <div className="workspace-empty workspace-empty-tasks"><p>아직 맡긴 일이 없어요.</p>
+        <div className="workspace-example-job" data-agent-id="task-card.empty-example"><small>일이 끝나면 이렇게 보여요 · 예시</small><strong>발표자료 만들기</strong><span>다 됐어요 · 펫이 확인 · 5장 · 빈칸 3곳</span></div>
+        <button className="text-button" onClick={onBrowse}>펫 고르기 →</button></div>}{legacy}
     </>}
     {catalogVisible && shelfTab === 'saved' && customScreen && custom.view && <PetCustomPage screen={customScreen} custom={custom} onNavigate={setCustomScreen} />}
     {catalogVisible && !(shelfTab === 'saved' && customScreen && custom.view) && <>

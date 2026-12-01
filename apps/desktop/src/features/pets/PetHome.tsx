@@ -3,6 +3,13 @@ import { CompanionPet } from './CompanionPet';
 import { DressedPets } from './usePetWorn';
 import './pet-home.css';
 
+// What the pet does, in the order a person meets it. Each line is something the app does today.
+const steps = [
+  ['고르고 맡겨요', '펫을 고르면 AI 채팅에 요청을 채워 줘요.'],
+  ['끝나면 먼저 확인해요', '결과에 빈칸이 남았는지 세어 알려 줘요.'],
+  ['잊을 때쯤 다시 불러요', '복습할 때가 되면 펫이 먼저 알려 줘요.'],
+];
+
 export function PetHome({ active, connectedCount, onBrowse, worn, children }: {
   active: boolean; connectedCount: number; onBrowse: () => void; worn?: Record<string, string>; children?: ReactNode;
 }) {
@@ -18,6 +25,9 @@ export function PetHome({ active, connectedCount, onBrowse, worn, children }: {
       <p className="pet-home-intro" id="home-codex-hint" data-agent-id="home.intro">펫을 고르고, 할 일은 쓰던 Codex에서 말해요.</p>
       <button type="button" ref={choose} className="button pet-home-find" aria-describedby="home-codex-hint" data-agent-id="home.choose-pet" onClick={onBrowse}>펫 고르기 <span aria-hidden="true">→</span></button>
       <p className="pet-home-connection" data-agent-id="home.connection" role="status" aria-live="polite" aria-atomic="true">{connectedCount ? `연결된 Codex 채팅 ${connectedCount}개` : '처음이라면 Codex에서 “AutoPets 켜줘”라고 말해보세요.'}</p>
+      <ol className="pet-home-steps" aria-label="펫이 하는 일" data-agent-id="home.steps">
+        {steps.map(([title, text], index) => <li key={title}><b aria-hidden="true">{index + 1}</b><strong>{title}</strong><span>{text}</span></li>)}
+      </ol>
     </div>
     {children}
   </section>;
