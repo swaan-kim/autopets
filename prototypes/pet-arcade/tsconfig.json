@@ -1,0 +1,11 @@
+{
+  "extends": "../../apps/desktop/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "react": ["../../apps/desktop/node_modules/@types/react/index.d.ts"],
+      "react/*": ["../../apps/desktop/node_modules/@types/react/*"],
+      "react-dom/*": ["../../apps/desktop/node_modules/@types/react-dom/*"]
+    }
+  },
+  "include": ["*.ts", "*.tsx"]
+}

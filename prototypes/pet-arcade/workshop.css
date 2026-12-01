@@ -1,0 +1,78 @@
+.atelier {
+  background: #e6ba84;
+}
+.pegwall {
+  position: absolute;
+  inset: 0 0 30%;
+  background-color: #d79558;
+  background-image: radial-gradient(#99683e 2px, transparent 2.8px);
+  background-size: 26px 26px;
+  box-shadow: inset 0 -8px 18px #8b61312b;
+}
+.wood-shelf {
+  position: absolute;
+  inset: 68% 0 0;
+  border-top: 10px solid #9a6640;
+  background: repeating-linear-gradient(0deg, #edc99e 0 33px, #d3a16e 34px, #edc99e 36px);
+}
+.atelier-stage {
+  position: relative;
+  background: #f9e7b7;
+  box-shadow: 0 9px 0 #cc9d70;
+  border-radius: 50% 50% 12px 12px;
+  padding: 22px 40px 4px;
+}
+.panel select {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fffdf6;
+}
+.count-set,
+.detail-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.count-set button,
+.detail-actions button {
+  border: 1px solid var(--line);
+  background: #fffdf7;
+  border-radius: 9px;
+  min-height: 36px;
+  padding: 5px 12px;
+}
+.count-set button[aria-pressed='true'] {
+  background: #4e4233;
+  color: white;
+}
+.count-set button {
+  flex: 1;
+}
+details summary {
+  font-size: 14px;
+  color: #59564b;
+  padding: 5px 0;
+}
+.detail-actions {
+  margin: 8px 0;
+}
+.recipe-line {
+  font-size: 21px;
+  margin: 0;
+}
+.hint {
+  margin: 0;
+  color: #57564d;
+}
+.panel progress {
+  accent-color: var(--deep);
+  width: 100%;
+}
+.action-link {
+  color: var(--deep);
+  font-weight: 650;
+}

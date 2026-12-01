@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "AutoPets · 집중 강아지",
+  "description": "작업 탭을 한 번 맡기면 인스타그램에 오래 머물 때 돌아갈 길을 보여줍니다.",
+  "version": "0.1.0",
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.instagram.com/*", "https://instagram.com/*"],
+  "action": {
+    "default_title": "이 탭에 집중 강아지 맡기기 / 종료"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "web_accessible_resources": [
+    { "resources": ["resting.webp"], "matches": ["https://instagram.com/*", "https://www.instagram.com/*"] }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*", "https://instagram.com/*"],
+      "js": ["guard.js"]
+    },
+    {
+      "matches": ["http://127.0.0.1/*"],
+      "js": ["bridge.js"]
+    }
+  ]
+}
