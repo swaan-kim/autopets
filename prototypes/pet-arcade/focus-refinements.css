@@ -1,0 +1,26 @@
+.sleepy .companion-pet,
+.nap .companion-pet,
+.drowsy .companion-pet {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.focus-actor .dog-prop,
+.floating .dog-prop {
+  max-width: 96%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focus-actor .dog-prop {
+  font-size: clamp(15px, 1.5vw, 20px);
+}
+.closet strong {
+  display: block;
+  margin-bottom: 5px;
+}
+.closet .count-set {
+  flex-wrap: wrap;
+}
+.closet .count-set button {
+  flex: none;
+}

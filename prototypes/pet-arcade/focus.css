@@ -1,0 +1,157 @@
+.focus-scene {
+  background: #b7cfaf;
+  transition: background 1.4s;
+}
+.focus-scene.away {
+  background: #d2b9a9;
+}
+.desk-window {
+  position: absolute;
+  top: 9%;
+  left: 9%;
+  width: 28%;
+  height: 36%;
+  border: 7px solid #f7e9cb;
+  background: linear-gradient(#b8dce1, #ebedd0);
+  border-radius: 46% 46% 4px 4px;
+  box-shadow: 2px 5px 0 #826c5133;
+  overflow: hidden;
+}
+.desk-window i {
+  position: absolute;
+  background: #f7e9cb;
+}
+.desk-window i:first-child {
+  width: 5px;
+  height: 100%;
+  left: 50%;
+}
+.desk-window i + i {
+  width: 100%;
+  height: 5px;
+  top: 55%;
+}
+.desk-floor {
+  position: absolute;
+  inset: 67% 0 0;
+  background: repeating-linear-gradient(0deg, #c1976c 0 44px, #b38358 45px, #c1976c 47px);
+  border-top: 8px solid #96694d;
+}
+.focus-actor {
+  margin-top: 30px;
+}
+.actor.drowsy {
+  transform: translateY(4%) rotate(-5deg) scaleY(0.94);
+  transform-origin: 50% 100%;
+}
+.actor.sleepy,
+.actor.nap {
+  transform: translateY(8%) rotate(-8deg) scaleY(0.86);
+  transform-origin: 50% 100%;
+}
+.sleepy .dog:after,
+.nap .dog:after,
+.drowsy .dog:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/resting.webp') center/contain no-repeat;
+  animation: sleep-in 0.9s both;
+  pointer-events: none;
+}
+.actor.sleepy .dog-prop {
+  transform: rotate(12deg);
+}
+@keyframes sleep-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.focus-panel textarea {
+  display: block;
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+  margin-top: 6px;
+  background: #fff9e8;
+  border: 1px solid #ddd0b4;
+  border-radius: 10px;
+  padding: 12px;
+}
+.tabbar {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.tabbar button,
+.textbtn {
+  border: 0;
+  background: none;
+  padding: 8px 10px;
+  color: #625b4b;
+}
+.tabbar button[aria-pressed='true'] {
+  font-weight: 750;
+  color: var(--deep);
+  border-bottom: 3px solid var(--deep);
+}
+.postcard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 114px;
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  align-content: end;
+  background: #edcdae;
+  color: #253e33;
+}
+.postcard .sun {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff4c4;
+  position: absolute;
+  top: 12%;
+  left: 24%;
+  z-index: -1;
+}
+.postcard .hill {
+  position: absolute;
+  bottom: -58%;
+  right: -10%;
+  width: 105%;
+  height: 120%;
+  border-radius: 50%;
+  background: #9cb38c;
+  transform: rotate(-12deg);
+  z-index: -1;
+}
+.feed-cover {
+  display: grid;
+  gap: 10px;
+  padding: 15px;
+  background: #f3e7c8;
+  border: 1px dashed #a4946e;
+  border-radius: 12px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+}
+.textbtn {
+  align-self: center;
+  text-decoration: underline;
+}
+.dog {
+  touch-action: none;
+}
