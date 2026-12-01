@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>작은 동료들 · AutoPets</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="habitat.js"></script>
+  <script defer src="document.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+<header class="mast"><div class="brand"><span class="logo" aria-hidden="true">✦</span> AutoPets</div><span class="demo"><i></i> 로컬 체험판</span></header>
+<main>
+  <div class="workspace-head"><h1>작은 동료들<span aria-hidden="true">.</span></h1><button type="button" class="small" id="pick-file">내 문서 열기</button></div>
+  <p class="intro">쓰던 문서 한 장에서 기억을 찾고, 말투를 다듬고, 빈칸을 살펴요.</p>
+  <nav aria-label="동료 고르기">
+    <a href="#dog"><canvas width="40" height="36" data-avatar="dog" aria-hidden="true"></canvas><span><b>모카</b><small>기억 찾기</small></span></a>
+    <a href="#bird"><canvas width="40" height="36" data-avatar="bird" aria-hidden="true"></canvas><span><b>피코</b><small>말투 연습</small></span></a>
+    <a href="#cat"><canvas width="40" height="36" data-avatar="cat" aria-hidden="true"></canvas><span><b>나비</b><small>초안 지킴이</small></span></a>
+  </nav>
+  <div class="bench">
+    <section class="habitat" aria-labelledby="pet-title">
+      <div class="scene" id="scene">
+        <canvas id="landscape" width="320" height="192" aria-hidden="true"></canvas>
+        <button id="touch-pet" type="button" tabindex="-1" aria-label="펫을 직접 쓰다듬기"></button>
+        <span class="place" id="place"></span>
+        <button id="pat" type="button" class="pat" title="쓰다듬기" aria-label="펫 쓰다듬기">♡</button>
+      </div>
+      <div class="petbio"><div class="petline"><h2 id="pet-title"></h2><span class="state" id="mood"></span></div>
+      <p id="bio"></p><p class="talk" id="speech" role="status"></p></div>
+    </section>
+    <section id="dog" class="desk" aria-labelledby="dog-name">
+      <h2 id="dog-name">어떤 기억을 찾아올까요?</h2>
+      <p class="hint">지금 문서와 관련된 메모를 찾아요. 다른 단어로 찾아봐도 좋아요.</p>
+      <form id="sniff"><label for="request">찾을 단서</label>
+        <input id="request" maxlength="1200" placeholder="지금 문서에서 찾기">
+        <button class="primary">모카에게 찾아 달라고 하기 <span aria-hidden="true">↗</span></button></form>
+      <div id="fetch-result" aria-live="polite"></div>
+      <details class="shelf"><summary>기억 보관함 <span id="shelf-count"></span></summary>
+        <ul id="memory-list"></ul>
+        <form id="save-memory"><label for="memory">새 메모</label><textarea id="memory" rows="2" maxlength="500" required placeholder="다음에도 다시 쓸 날짜나 장소, 결정 한 가지"></textarea><button class="small">보관함에 넣기</button></form>
+      </details>
+    </section>
+    <section id="bird" class="desk" aria-labelledby="bird-name" hidden>
+      <h2 id="bird-name">어느 쪽이 내 말투인가요?</h2>
+      <p class="hint">마음에 드는 문장에 씨앗을 주세요. 다음 공지에도 그 말투가 남아요.</p>
+      <label for="axis">가르칠 말버릇</label>
+      <select id="axis"><option value="layout">문장 배치</option><option value="tone">말끝</option><option value="order">정보 순서</option></select>
+      <div id="choices" class="choices"></div>
+      <div class="rule-strip" id="learned" aria-live="polite"></div>
+      <details id="practice"><summary>다른 공지에 적용하기</summary>
+        <form id="rehearse"><label for="action-text">전할 내용</label><input id="action-text" maxlength="120" required value="워크숍 참가 신청">
+          <label for="time-text">마감</label><input id="time-text" maxlength="80" required value="금요일 오후 6시">
+          <button class="primary">이 말투로 문서에 넣기 <span aria-hidden="true">↗</span></button></form>
+        <div id="bird-out" aria-live="polite"></div>
+      </details>
+      <button class="text-btn" id="forget" hidden>배운 말투 잊기</button>
+    </section>
+    <section id="cat" class="desk" aria-labelledby="cat-name" hidden>
+      <h2 id="cat-name">어떤 흔적에 찾아올까요?</h2>
+      <p class="hint">찾을 흔적을 골라 두세요. 초안을 고칠 때마다 나비가 살펴요.</p>
+      <fieldset><legend>나비를 부르는 흔적</legend><label class="check"><input id="slots" type="checkbox" checked> 남은 빈칸</label><label class="check"><input id="editor" type="checkbox" checked> 작성용 메모</label></fieldset>
+      <div id="cat-result" aria-live="polite" aria-atomic="true"></div>
+    </section>
+  </div>
+  <section class="desk workdoc" aria-labelledby="doc-heading">
+    <h2 id="doc-heading">작업 문서</h2>
+    <input type="file" id="draft-file" accept=".txt,.md,.markdown" hidden>
+    <label for="draft" id="doc-name">전시 초대장.md · 예시</label>
+    <textarea id="draft" rows="5" maxlength="6000">작은 사진전에서 만나요.
+전시 장소는 [전시장 이름]입니다.
+TODO: 초대장에 지도를 넣기</textarea>
+    <div class="buttons"><button type="button" id="save-file" class="small">문서 내려받기</button><button type="button" id="save-as" class="text-btn" hidden>사본 내려받기</button><button type="button" id="remember-selection" class="text-btn">선택한 글 기억하기</button></div>
+    <p id="file-status" role="status"></p>
+  </section>
+  <details class="ref"><summary>이 행동은 어디서 왔나요?</summary><p id="reference"></p></details>
+  <footer><span>AutoPets · 서비스 프로토타입</span><span id="save-status">브라우저 안에서 작동해요. 실제 AI와 연결하지 않은 체험판이에요.</span></footer>
+</main>
+</body>
+</html>
